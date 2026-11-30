@@ -107,9 +107,9 @@ h1, h2, h3, .badge, .cta b { font-family: "Plus Jakarta Sans", Inter, sans-serif
 .badge { background: ${C.yellow}; color: ${C.navy}; font-weight: 800; font-size: 9pt; letter-spacing: .12em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
 .hero { margin: 12px 0 12px; padding: 15px 18px; border-radius: 14px; color: #fff;
   background: linear-gradient(120deg, ${C.navy} 0%, ${C.brand} 70%, ${C.blue} 100%); position: relative; overflow: hidden; }
-.hero:after { content: ""; position: absolute; right: -40px; top: -50px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255,193,7,.22); }
-.hero h1 { margin: 0; font-size: 19pt; line-height: 1.2; font-weight: 800; position: relative; }
-.hero p { margin: 6px 0 0; color: #dbe7ff; font-size: 10.5pt; position: relative; }
+.hero:after { content: ""; position: absolute; right: -40px; top: -50px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255,193,7,.22); z-index: 0; }
+.hero h1 { margin: 0; font-size: 19pt; line-height: 1.2; font-weight: 800; position: relative; z-index: 1; }
+.hero p { margin: 6px 0 0; color: #dbe7ff; font-size: 10.5pt; position: relative; z-index: 1; }
 .content { ${type === "Cheatsheet" ? "column-count: 2; column-gap: 14px;" : ""} }
 .card, .intro { break-inside: avoid; margin: 0 0 10px; }
 .card { border: 1px solid ${C.line}; border-top: 4px solid ${C.brand}; border-radius: 12px; padding: 8px 12px 4px; background: #fff; }
@@ -125,9 +125,10 @@ li.task { list-style: none; margin-left: -18px; display: flex; gap: 8px; align-i
 strong { color: ${C.navy}; }
 blockquote.tip { margin: 6px 0 8px; padding: 8px 11px; background: #fff8e1; border-left: 4px solid ${C.yellow}; border-radius: 0 10px 10px 0; color: ${C.ink}; }
 blockquote.tip p { margin: 0; }
-table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 9.5pt; }
+table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 9.5pt; table-layout: fixed; overflow-wrap: anywhere; }
+.content table { font-size: ${type === "Cheatsheet" ? "8.4pt" : "9.5pt"}; }
 th { background: ${C.soft}; color: ${C.navy}; text-align: left; }
-th, td { border: 1px solid ${C.line}; padding: 5px 7px; vertical-align: top; }
+th, td { border: 1px solid ${C.line}; padding: ${type === "Cheatsheet" ? "4px 5px" : "5px 7px"}; vertical-align: top; }
 .lines { margin: 4px 0 10px; }
 .lines span { display: block; height: 22px; border-bottom: 1px dashed #a9b6cc; }
 .cta { break-inside: avoid; margin-top: 4px; border-radius: 14px; padding: 11px 16px; background: ${C.soft}; border: 1px solid #c9dafc;
