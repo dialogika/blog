@@ -435,6 +435,54 @@
      * Upload file ke Firebase Storage lalu kembalikan download URL.
      * path contoh: "articles/images/cara-menulis/123-gambar.jpg"
      */
+    /** Komentar publik (status published) untuk satu artikel, terbaru dulu. */
+    listComments: function (slug, limit) {
+      return ready().then(function (s) {
+        return s.db
+          .collection("comments")
+          .where("articleSlug", "==", String(slug))
+          .where("status", "==", "published")
+          .orderBy("createdAt", "desc")
+          .limit(limit || 50)
+          .get()
+          .then(function (snap) {
+            return snap.docs.map(function (d) {
+              var c = d.data() || {};
+              return { id: d.id, name: c.authorName || "Pembaca", body: c.body || "", createdAt: toMillis(c.createdAt) || Date.now() };
+            });
+          });
+      });
+    },
+
+    /** Komentar tanpa login: teks saja, maks. 250 karakter (divalidasi juga oleh Firestore Rules). */
+    addComment: function (slug, name, body) {
+      return ready().then(function (s) {
+        return s.db.collection("comments").add({
+          articleSlug: String(slug),
+          authorName: String(name),
+          body: String(body),
+          status: "published",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      });
+    },
+
+    /** Data pengunduh cheatsheet/workbook ke koleksi `leads` (publik hanya bisa menambah). */
+    saveLead: function (lead) {
+      return ready().then(function (s) {
+        return s.db.collection("leads").add({
+          name: String(lead.name),
+          email: String(lead.email),
+          whatsapp: String(lead.whatsapp),
+          downloadId: String(lead.downloadId),
+          articleSlug: String(lead.articleSlug),
+          consent: true,
+          source: { page: String(location.pathname).slice(0, 300), referrer: String(document.referrer || "").slice(0, 300) },
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      });
+    },
+
     uploadFile: function (file, path) {
       if (!file) return Promise.reject(new Error("File kosong."));
       return ready().then(function (s) {

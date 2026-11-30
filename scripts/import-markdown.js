@@ -18,6 +18,8 @@
  *   --slug=<slug>  --tanggal=YYYY-MM-DD  --penulis="Nama"
  *   --upgrade=<slug-lama>          tulis ulang artikel lama di URL yang sama (mis. ada
  *                                  penelitian baru); tanggal terbit tetap, + "Diperbarui"
+ *   --download=<file>              cheatsheet/workbook (PDF, dll.) → assets/files/<slug>/ + form download
+ *                                  (atau frontmatter download: {file, title, description})
  *   --izinkan-klaim                lewati cek klaim (harga/promo/alumni) bila klaimnya benar
  *   --dry-run                      cek saja, tidak menulis file
  *   --force                        timpa <slug>.html yang sudah ada
@@ -84,7 +86,7 @@ const warnings = [];
 const fail = (m) => { console.error("GAGAL: " + m); process.exit(1); };
 
 if (!mdArg || flag("help")) {
-  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(2, 45).map((l) => l.replace(/^ \* ?/, "")).join("\n"));
+  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(2, 48).map((l) => l.replace(/^ \* ?/, "")).join("\n"));
   process.exit(mdArg ? 0 : 1);
 }
 const mdPath = path.resolve(mdArg);
@@ -336,6 +338,37 @@ if (heroSrc) { const p = placeImage(heroSrc, "cover"); if (p) featuredImage = SI
 const needCover = !featuredImage;
 if (needCover) featuredImage = SITE + picturesDir + "cover.webp";
 
+// ---------- file download (cheatsheet/workbook) ----------
+// frontmatter:  download: { file: "/path/cheatsheet.pdf", title: "...", description: "..." }
+// atau --download=<file>. File disalin ke assets/files/<slug>/, penawaran dicatat di
+// assets/data/downloads.json → form download (nama, email, WhatsApp) muncul di artikel.
+const dlFm = fm.download && typeof fm.download === "object" ? fm.download : (fm.download ? { file: fm.download } : {});
+const dlSrc = opt("download") || dlFm.file || "";
+let download = null;
+if (dlSrc) {
+  if (/^(https?:)?\/\//i.test(dlSrc)) fail("file download harus file lokal (disimpan di repo), bukan link: " + dlSrc);
+  const abs = path.resolve(mdDir, dlSrc);
+  if (!fs.existsSync(abs)) fail("file download tidak ditemukan: " + abs);
+  const ext = path.extname(abs).toLowerCase();
+  if (![".pdf", ".docx", ".xlsx", ".pptx", ".zip", ".png", ".jpg"].includes(ext)) fail(`format file download ${ext} tidak didukung (pakai PDF/DOCX/XLSX/PPTX/ZIP/PNG/JPG).`);
+  const size = fs.statSync(abs).size;
+  if (size > 20 * 1024 * 1024) fail(`file download ${(size / 1048576).toFixed(1)} MB — maksimal 20 MB.`);
+  if (size > 5 * 1024 * 1024) warnings.push(`File download ${(size / 1048576).toFixed(1)} MB — sebaiknya < 5 MB supaya cepat diunduh.`);
+  const base = slugify(path.basename(abs, ext)) || "materi";
+  const fileRel = `assets/files/${slug}/${base}${ext}`;
+  download = {
+    abs, fileRel,
+    entry: {
+      id: (slug.slice(0, 80) + "-" + base.slice(0, 39)).replace(/-+$/, ""),
+      title: noColon(dlFm.title || `Download ${base.replace(/-/g, " ")}`),
+      description: String(dlFm.description || "").trim(),
+      file: fileRel,
+      type: ext.slice(1).toUpperCase(),
+      active: true,
+    },
+  };
+}
+
 // ---------- HTML ----------
 const contentHtml = marked.parse(body.trim(), { gfm: true, breaks: false })
   .replace(/<a href="(https?:\/\/(?!(www\.)?dialogika\.co)[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"')
@@ -402,6 +435,17 @@ const input = {
     warnings.push(`Tidak ada gambar utama — cover Dialogika dibuat otomatis: ${picturesDir}cover.webp (ganti dengan --gambar=<file> kalau punya foto).`);
   }
   const res = generateArticle(input, { force: flag("force") || !!oldEntry, dryRun: dry });
+  if (download) {
+    console.log(`Download  : ${download.fileRel} — "${download.entry.title}"`);
+    if (!dry) {
+      fs.mkdirSync(path.join(ROOT, path.dirname(download.fileRel)), { recursive: true });
+      fs.copyFileSync(download.abs, path.join(ROOT, download.fileRel));
+      const dlPath = path.join(ROOT, "assets/data/downloads.json");
+      const all = fs.existsSync(dlPath) ? JSON.parse(fs.readFileSync(dlPath, "utf8")) : {};
+      all[slug] = download.entry;
+      fs.writeFileSync(dlPath, JSON.stringify(all, null, 2) + "\n");
+    }
+  }
   if (warnings.length) console.log("\nCatatan:\n  - " + warnings.join("\n  - "));
   if (res && res.written) console.log(`\nURL setelah di-push: ${SITE}${res.slug}`);
 })().catch((e) => fail(e.message));
