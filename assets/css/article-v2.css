@@ -149,6 +149,9 @@
 .article-content li > p { margin: 0 !important; }
 
 .article-content img { max-width: 100%; height: auto; border-radius: 16px; margin: 1em auto; }
+.article-content .article-figure { margin: 1.5em 0 !important; text-align: center; }
+.article-content .article-figure img { display: block; margin: 0 auto .5em; }
+.article-content .article-figure figcaption { font-size: .85rem; line-height: 1.5; color: #64748b; }
 .article-content hr { border: 0; border-top: 1px solid #e2e8f0; margin: 2em 0; }
 
 /* Tautan */

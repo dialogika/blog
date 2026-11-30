@@ -438,3 +438,5 @@ Aturan yang ditegakkan otomatis (sama dengan skill `/dialogika-blog-engine`):
 - judul tanpa titik dua (`A: B` → `A - B`) — generator juga menolak judul bertitik dua;
 - selalu ada gambar utama: `--gambar`, frontmatter `image`, atau `hero.*` di folder .md;
   kalau tidak ada, cover Dialogika dibuat otomatis (`scripts/make-cover.js`).
+- gambar isi dikompres ke WebP ≤1200px (< 300 KB), alt text memuat judul artikel, gambar dari situs luar ditolak,
+  `![alt](foto.jpg "Foto: Nama / Sumber")` jadi caption kredit — aturan lengkap di `assets/pictures/README.md`.
