@@ -18,7 +18,7 @@
  *   --slug=<slug>  --tanggal=YYYY-MM-DD  --penulis="Nama"
  *   --upgrade=<slug-lama>          tulis ulang artikel lama di URL yang sama (mis. ada
  *                                  penelitian baru); tanggal terbit tetap, + "Diperbarui"
- *   --download=<file>              cheatsheet/workbook (PDF, dll.) → assets/files/<slug>/ + form download
+ *   --download=<file.pdf>          cheatsheet/workbook PDF → assets/files/<slug>/ + form download
  *                                  (atau frontmatter download: {file, title, description})
  *   --izinkan-klaim                lewati cek klaim (harga/promo/alumni) bila klaimnya benar
  *   --dry-run                      cek saja, tidak menulis file
@@ -350,7 +350,7 @@ if (dlSrc) {
   const abs = path.resolve(mdDir, dlSrc);
   if (!fs.existsSync(abs)) fail("file download tidak ditemukan: " + abs);
   const ext = path.extname(abs).toLowerCase();
-  if (![".pdf", ".docx", ".xlsx", ".pptx", ".zip", ".png", ".jpg"].includes(ext)) fail(`format file download ${ext} tidak didukung (pakai PDF/DOCX/XLSX/PPTX/ZIP/PNG/JPG).`);
+  if (ext !== ".pdf") fail(`file download wajib PDF (aturan cheatsheet/workbook), bukan ${ext}. Buat dengan scripts/make-cheatsheet.js.`);
   const size = fs.statSync(abs).size;
   if (size > 20 * 1024 * 1024) fail(`file download ${(size / 1048576).toFixed(1)} MB — maksimal 20 MB.`);
   if (size > 5 * 1024 * 1024) warnings.push(`File download ${(size / 1048576).toFixed(1)} MB — sebaiknya < 5 MB supaya cepat diunduh.`);
