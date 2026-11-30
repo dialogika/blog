@@ -31,7 +31,9 @@
  *   - "Key Takeaways" (blockquote atau bagian ##) → kotak Key Takeaways template
  *   - bagian "## FAQ" (### pertanyaan) → accordion FAQ + schema FAQPage
  *   - bagian "## Referensi/Sumber" (daftar "Judul: URL") → kotak Sumber & Referensi
- *   - gambar lokal di Markdown → assets/pictures/<slug>/
+ *   - gambar lokal di Markdown → assets/pictures/<slug>/*.webp (dikompres ≤1200px, < 300 KB)
+ *   - alt text dipastikan memuat judul artikel; ![alt](foto.jpg "Foto: X / Unsplash") → caption kredit
+ *   - gambar dari situs luar (hotlink) → ditolak
  *   - baris "Baca Juga ... (link menyusul)" dibuang, kandidat artikel ditampilkan
  */
 "use strict";
@@ -211,38 +213,82 @@ const tags = list(fm.blog_tags).length ? list(fm.blog_tags)
 if (String(fm.status || "").toLowerCase() === "draft") warnings.push('Status di Markdown masih "draft" — artikel akan tayang begitu file HTML-nya di-push.');
 
 // ---------- gambar ----------
+// Aturan gambar (keputusan Ron 2026-11-30):
+//   1. semua gambar di assets/pictures/<slug>/
+//   2. dikompres otomatis → WebP, lebar maks 1200px, target < 300 KB
+//   3. alt text wajib memuat judul artikel ("<Judul> - <keterangan>")
+//   4. tanpa hotlink — gambar dari situs luar ditolak, harus diunduh dulu
+//   5. lisensi jelas; kredit ditulis sebagai caption: ![alt](foto.jpg "Foto: Nama / Unsplash")
+//   7. maks 1 gambar per bagian H2, total ±3–6 gambar
 const picturesDir = `assets/pictures/${slug}/`;
 const dry = flag("dry-run");
+const imageJobs = []; // { abs, out, name }
+const usedNames = new Set();
 function placeImage(src, preferName) {
   const abs = path.resolve(mdDir, decodeURIComponent(src));
-  if (!fs.existsSync(abs)) { warnings.push("Gambar tidak ditemukan: " + src); return null; }
-  const ext = path.extname(abs).toLowerCase();
-  const name = (preferName || slugify(path.basename(abs, ext)) || "gambar") + ext;
-  const size = fs.statSync(abs).size;
-  if (size > 500 * 1024) warnings.push(`Gambar ${name} ${(size / 1024).toFixed(0)} KB — sebaiknya dikompres (< 300 KB).`);
-  if (!dry) { fs.mkdirSync(path.join(ROOT, picturesDir), { recursive: true }); fs.copyFileSync(abs, path.join(ROOT, picturesDir, name)); }
+  if (!fs.existsSync(abs)) { warnings.push("Gambar tidak ditemukan (dibuang): " + src); return null; }
+  let base = preferName || slugify(path.basename(abs, path.extname(abs))) || "gambar";
+  for (let i = 2; usedNames.has(base); i++) base = (preferName || "gambar") + "-" + i;
+  usedNames.add(base);
+  const name = base + ".webp";
+  imageJobs.push({ abs, out: path.join(ROOT, picturesDir, name), name });
   return picturesDir + name;
 }
-body = body.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (m, alt, src) => {
-  if (/^https?:\/\//i.test(src)) { warnings.push("Gambar dari situs luar (hotlink): " + src); return m; }
-  const p = placeImage(src); return p ? `![${alt}](${p})` : "";
-});
+async function compressImage({ abs, out, name }) {
+  const sharp = require("sharp");
+  const src = sharp(abs, { animated: false }).rotate().resize({ width: 1200, withoutEnlargement: true });
+  let buf;
+  for (const quality of [82, 74, 66, 58, 50]) {
+    buf = await src.clone().webp({ quality }).toBuffer();
+    if (buf.length <= 300 * 1024) break;
+  }
+  if (buf.length > 300 * 1024) warnings.push(`Gambar ${name} tetap ${(buf.length / 1024).toFixed(0)} KB setelah dikompres.`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, buf);
+  return buf.length;
+}
+const altWithTitle = (alt, section) => {
+  const a = plain(alt || "").replace(/\s+/g, " ").trim();
+  if (a.toLowerCase().includes(title.toLowerCase())) return a;
+  const extra = a || section;
+  return extra && extra.toLowerCase() !== title.toLowerCase() ? `${title} - ${extra}` : title;
+};
+let section = "", perSection = {}, inlineCount = 0;
+body = body.split("\n").map((line) => {
+  const h2 = line.match(/^##\s+(.+)/);
+  if (h2) { section = plain(h2[1]); return line; }
+  return line.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (m, alt, src, credit) => {
+    if (/^(https?:)?\/\//i.test(src)) fail(`gambar dari situs luar tidak boleh (hotlink): ${src}\n  Unduh dulu gambarnya (lisensi bebas), simpan di folder draft, lalu tulis ![alt](nama-file.jpg "Foto: Nama / Sumber").`);
+    const p = placeImage(src); if (!p) return "";
+    inlineCount++;
+    perSection[section] = (perSection[section] || 0) + 1;
+    const fixedAlt = altWithTitle(alt, section);
+    if (fixedAlt !== plain(alt)) warnings.push(`Alt text ${path.basename(p)} → "${fixedAlt}"`);
+    return `![${fixedAlt.replace(/[[\]]/g, "")}](${p}${credit ? ` "${credit.replace(/"/g, "'")}"` : ""})`;
+  });
+}).join("\n");
+Object.entries(perSection).filter(([, n]) => n > 1).forEach(([s, n]) =>
+  warnings.push(`Bagian "${s || "(pembuka)"}" punya ${n} gambar — aturannya maks 1 per bagian H2.`));
+if (inlineCount > 6) warnings.push(`${inlineCount} gambar di isi artikel — aturannya sekitar 3–6.`);
 
 let heroSrc = opt("gambar") || fm.image || fm.hero || fm.cover_image || fm.coverImage || fm.thumbnail || fm.og_image || "";
 if (!heroSrc) {
   const h = fs.readdirSync(mdDir).find((f) => /^hero\.(jpe?g|png|webp)$/i.test(f));
   if (h) heroSrc = h;
 }
+if (/^(https?:)?\/\//i.test(heroSrc)) fail(`gambar utama dari situs luar tidak boleh (hotlink): ${heroSrc}\n  Unduh dulu, lalu pakai --gambar=<file>.`);
 let featuredImage = "";
-if (/^https?:\/\//i.test(heroSrc)) { featuredImage = heroSrc; warnings.push("Gambar utama dari situs luar (hotlink): " + heroSrc); }
-else if (heroSrc) { const p = placeImage(heroSrc, "cover"); if (p) featuredImage = SITE + p; }
+if (heroSrc) { const p = placeImage(heroSrc, "cover"); if (p) featuredImage = SITE + p; }
 const needCover = !featuredImage;
 if (needCover) featuredImage = SITE + picturesDir + "cover.webp";
 
 // ---------- HTML ----------
 const contentHtml = marked.parse(body.trim(), { gfm: true, breaks: false })
   .replace(/<a href="(https?:\/\/(?!(www\.)?dialogika\.co)[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"')
-  .replace(/<img /g, '<img loading="lazy" ');
+  // ![alt](src "kredit") → <figure> dengan caption kredit foto
+  .replace(/<p><img src="([^"]+)" alt="([^"]*)" title="([^"]*)"\s*\/?><\/p>/g,
+    '<figure class="article-figure"><img src="$1" alt="$2" loading="lazy" decoding="async"><figcaption>$3</figcaption></figure>')
+  .replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" decoding="async" ');
 
 const input = {
   slug, title, metaDescription, keywords: keywordList.join(", "), category, date, author,
@@ -252,6 +298,11 @@ const input = {
 (async () => {
   console.log(`Sumber    : ${mdPath}`);
   console.log(`Isi       : ${takeaways.length} key takeaways, ${faqs.length} FAQ, ${sources.length} referensi`);
+  for (const job of imageJobs) {
+    if (dry) { console.log(`Gambar    : ${job.name} (akan dikompres ke WebP ≤1200px)`); continue; }
+    const bytes = await compressImage(job);
+    console.log(`Gambar    : ${picturesDir}${job.name} (${(bytes / 1024).toFixed(0)} KB)`);
+  }
   if (needCover) {
     if (!dry) await makeCover({ title, category, out: path.join(ROOT, picturesDir, "cover.webp") });
     warnings.push(`Tidak ada gambar utama — cover Dialogika dibuat otomatis: ${picturesDir}cover.webp (ganti dengan --gambar=<file> kalau punya foto).`);
