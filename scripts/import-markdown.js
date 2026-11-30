@@ -16,6 +16,8 @@
  *   --gambar=<file>                gambar utama (thumbnail + og:image); disalin ke
  *                                  assets/pictures/<slug>/
  *   --slug=<slug>  --tanggal=YYYY-MM-DD  --penulis="Nama"
+ *   --upgrade=<slug-lama>          tulis ulang artikel lama di URL yang sama (mis. ada
+ *                                  penelitian baru); tanggal terbit tetap, + "Diperbarui"
  *   --dry-run                      cek saja, tidak menulis file
  *   --force                        timpa <slug>.html yang sudah ada
  *
@@ -34,6 +36,9 @@
  *   - gambar lokal di Markdown → assets/pictures/<slug>/*.webp (dikompres ≤1200px, < 300 KB)
  *   - alt text dipastikan memuat judul artikel; ![alt](foto.jpg "Foto: X / Unsplash") → caption kredit
  *   - gambar dari situs luar (hotlink) → ditolak
+ *   - peringatan kanibalisasi bila judul/keyword mirip artikel yang sudah tayang
+ *   - internal link ke artikel yang tidak ada → ditolak; < 3 internal link → peringatan
+ *   - kategori Mental Health tanpa kalimat rujukan ke psikolog → peringatan
  *   - baris "Baca Juga ... (link menyusul)" dibuang, kandidat artikel ditampilkan
  */
 "use strict";
@@ -76,7 +81,7 @@ const warnings = [];
 const fail = (m) => { console.error("GAGAL: " + m); process.exit(1); };
 
 if (!mdArg || flag("help")) {
-  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(2, 36).map((l) => l.replace(/^ \* ?/, "")).join("\n"));
+  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(2, 42).map((l) => l.replace(/^ \* ?/, "")).join("\n"));
   process.exit(mdArg ? 0 : 1);
 }
 const mdPath = path.resolve(mdArg);
@@ -190,7 +195,11 @@ const rawTitle = String(fm.title || (h1 && h1[1]) || "").trim();
 if (!rawTitle) fail("judul tidak ditemukan (frontmatter title atau # Judul).");
 const title = noColon(rawTitle);
 if (title !== rawTitle) warnings.push(`Judul diubah tanpa titik dua: "${title}"`);
-const slug = slugify(opt("slug") || fm.slug || path.basename(mdPath, ".md"));
+// Mode upgrade: artikel lama ditulis ulang (mis. ada penelitian baru) di URL yang sama.
+const upgradeOf = slugify(opt("upgrade") || fm.upgrade_of || "");
+const oldEntry = upgradeOf ? articles.find((a) => a.slug === upgradeOf) : null;
+if (upgradeOf && !oldEntry) fail(`--upgrade: artikel "${upgradeOf}" tidak ada di articles.json.`);
+const slug = upgradeOf || slugify(opt("slug") || fm.slug || path.basename(mdPath, ".md"));
 if (RESERVED_SLUGS.has(slug)) fail(`slug "${slug}" bentrok dengan halaman lain.`);
 
 let category = opt("kategori") || fm.site_category || fm.kategori_blog || "";
@@ -202,7 +211,32 @@ if (!category) {
 }
 if (!SITE_CATEGORIES.includes(category)) fail(`kategori tidak dikenal: "${category}". Pakai --kategori= salah satu: ${SITE_CATEGORIES.join(", ")}`);
 
-const date = toDate(opt("tanggal") || fm.date || fm.published || fm.publishedAt || fm.engine_run) || new Date().toISOString().slice(0, 10);
+const today = new Date().toISOString().slice(0, 10);
+const date = oldEntry ? oldEntry.date // tanggal terbit asli tetap
+  : toDate(opt("tanggal") || fm.date || fm.published || fm.publishedAt || fm.engine_run) || today;
+const modifiedDate = oldEntry ? today : "";
+if (oldEntry) warnings.push(`Mode upgrade: menimpa ${SITE}${slug} (terbit ${oldEntry.date}, diperbarui ${today}). URL lama tetap.`);
+
+// ---------- kanibalisasi ----------
+const STOP = new Set("cara saat untuk yang dengan agar tips panduan lengkap teori dari dalam pada atau adalah bagaimana kenapa mengapa simak yuk kamu kita bisa tidak jadi lebih biar supaya ini itu".split(" "));
+// Kata dasar kasar: "ngeblank"/"nge-blank" → "blank", "mengatasinya" → "atasi", "berbicara" → "bicara".
+const stem = (w) => {
+  let x = w.replace(/(nya|kan|lah)$/, "");
+  const p = x.match(/^(nge|meng|mem|men|ber|ter|pe|me|di)(.+)$/);
+  if (p && p[2].length >= 5) x = p[2];
+  return x;
+};
+const words = (t) => [...new Set(slugify(t).split("-").filter((w) => w.length > 3 && !STOP.has(w)).map(stem))];
+const overlap = (A, B) => (A.length && B.size ? A.filter((w) => B.has(w)).length / Math.min(A.length, B.size) : 0);
+const titleWords = words(title), pkWords = words(fm.primary_keyword || "");
+const similar = upgradeOf ? [] : articles.filter((a) => a.slug !== slug).map((a) => {
+  const B = new Set(words(a.title + " " + a.slug));
+  const kw = pkWords.length ? pkWords.filter((w) => B.has(w)).length / pkWords.length : 0;
+  return { a, score: Math.max(overlap(titleWords, B) * 0.9, kw) };
+}).filter((x) => x.score >= 0.6).sort((x, y) => y.score - x.score).slice(0, 5);
+if (similar.length) warnings.push("KANIBALISASI? Artikel mirip yang sudah tayang:\n      " +
+  similar.map((x) => `${Math.round(x.score * 100)}% ${x.a.title} → ${SITE}${x.a.slug}`).join("\n      ") +
+  "\n    Maksud pencarian sama → pakai --upgrade=<slug-lama>. Sudut berbeda → wajib tautkan ke artikel di atas.");
 const author = opt("penulis") || (typeof fm.author === "string" ? fm.author : fm.author && fm.author.name) || "Dialogika";
 const metaDescription = String(fm.meta_description || fm.description || fm.excerpt || "").trim();
 if (!metaDescription) warnings.push("meta description kosong — diambil otomatis dari paragraf pertama.");
@@ -290,7 +324,22 @@ const contentHtml = marked.parse(body.trim(), { gfm: true, breaks: false })
     '<figure class="article-figure"><img src="$1" alt="$2" loading="lazy" decoding="async"><figcaption>$3</figcaption></figure>')
   .replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" decoding="async" ');
 
+// ---------- internal link & Mental Health ----------
+const slugSet = new Set(articles.map((a) => a.slug));
+const NON_ARTICLE = new Set(["artikel", "assets", "admin", "public-speaking", "communication", "mental-health", "self-development"]);
+let internalLinks = 0;
+for (const m of body.matchAll(/\]\((https?:\/\/(?:www\.)?dialogika\.co)?\/blog\/([^)\s#?"]*)/g)) {
+  const target = decodeURIComponent(m[2]).replace(/\.html$/, "").replace(/\/+$/, "");
+  if (!target || NON_ARTICLE.has(target.split("/")[0])) continue;
+  if (!slugSet.has(target) && target !== slug) fail(`internal link ke artikel yang tidak ada: /blog/${target}`);
+  internalLinks++;
+}
+if (internalLinks < 3) warnings.push(`Baru ${internalLinks} internal link ke artikel Dialogika — aturannya 3–5.`);
+if (category === "Mental Health" && !/psikolog|psikiater|tenaga profesional|profesional kesehatan mental/i.test(body))
+  warnings.push('Kategori Mental Health WAJIB ada kalimat rujukan, mis. "kalau berlanjut dan mengganggu keseharian, konsultasikan ke psikolog".');
+
 const input = {
+  modifiedDate,
   slug, title, metaDescription, keywords: keywordList.join(", "), category, date, author,
   featuredImage, ogTitle: noColon(fm.seo_title), contentHtml, tags, takeaways, faqs, sources,
 };
@@ -307,7 +356,7 @@ const input = {
     if (!dry) await makeCover({ title, category, out: path.join(ROOT, picturesDir, "cover.webp") });
     warnings.push(`Tidak ada gambar utama — cover Dialogika dibuat otomatis: ${picturesDir}cover.webp (ganti dengan --gambar=<file> kalau punya foto).`);
   }
-  const res = generateArticle(input, { force: flag("force"), dryRun: dry });
+  const res = generateArticle(input, { force: flag("force") || !!oldEntry, dryRun: dry });
   if (warnings.length) console.log("\nCatatan:\n  - " + warnings.join("\n  - "));
   if (res && res.written) console.log(`\nURL setelah di-push: ${SITE}${res.slug}`);
 })().catch((e) => fail(e.message));
