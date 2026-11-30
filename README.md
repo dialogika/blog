@@ -419,3 +419,22 @@ Kalau desain artikel berubah, cukup ubah `admin/template/blog-template.html`. Ar
 - Setelah menambah artikel: `node scripts/build-sitemap.js` (otomatis kalau lewat `scripts/generate-article.js`).
 - Preview lokal butuh server yang mendukung URL tanpa `.html` (mis. `npm run serve`); `python -m http.server`
   tidak mendukungnya, jadi link antar halaman akan 404 di sana.
+
+---
+
+## Menerbitkan artikel dari Markdown (/dialogika-blog-engine atau /blog write)
+
+```bash
+node scripts/import-markdown.js "<path/artikel.md>" --dry-run      # cek dulu
+node scripts/import-markdown.js "<path/artikel.md>" [--gambar=hero.jpg] [--kategori="Public Speaking"]
+```
+
+Hasil: `<slug>.html` di root + `assets/data/articles.json` + `sitemap.xml` (+ `assets/pictures/<slug>/`).
+Lalu commit → Pull Request → merge ke `main-nextjs`.
+
+Aturan yang ditegakkan otomatis (sama dengan skill `/dialogika-blog-engine`):
+- placeholder `[CERITA …]`, `[IMAGE]`, `[CHART]`, dll. dihapus;
+- baris "Baca Juga … (link menyusul)" dihapus;
+- judul tanpa titik dua (`A: B` → `A - B`) — generator juga menolak judul bertitik dua;
+- selalu ada gambar utama: `--gambar`, frontmatter `image`, atau `hero.*` di folder .md;
+  kalau tidak ada, cover Dialogika dibuat otomatis (`scripts/make-cover.js`).

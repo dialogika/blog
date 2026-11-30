@@ -69,9 +69,10 @@
     validate: function (input) {
       var title = str(input.title);
       if (!title) return "Judul artikel wajib diisi!";
-      if (title.indexOf(" - ") === -1) {
-        return 'Judul harus mengandung format "Keyword - Theory" (dengan strip -).\nContoh: Cara Membuat Standup Comedy - Tips Menarik Penonton';
+      if (title.indexOf(":") !== -1) {
+        return 'Judul tidak boleh memakai titik dua (:). Kalau perlu pemisah, pakai strip " - ".\nContoh: Cara Mengatasi Ngeblank Saat Presentasi - 3 Lapis Kalimat Penyelamat';
       }
+      if (!str(input.featuredImage)) return "Gambar utama (thumbnail) wajib diisi!";
       if (!str(input.category)) return "Kategori wajib dipilih!";
       if (BlogGenerator.Config.categories.indexOf(str(input.category)) === -1) {
         return "Kategori tidak dikenal: " + input.category + "\nPilihan: " + BlogGenerator.Config.categories.join(", ");

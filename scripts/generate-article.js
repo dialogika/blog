@@ -109,6 +109,16 @@ function main() {
     input.contentHtml = fs.readFileSync(contentPath, "utf8");
   }
 
+  generateArticle(input, { force: flags.has("--force"), dryRun: flags.has("--dry-run"), noJson: flags.has("--no-json") });
+}
+
+/**
+ * Generate satu artikel dari objek input (format sama dengan file JSON --contoh).
+ * Dipakai CLI ini dan scripts/import-markdown.js.
+ * opts: { force, dryRun, noJson }
+ */
+function generateArticle(input, opts) {
+  opts = opts || {};
   const G = loadGenerator();
   const error = G.ArticleBuilder.validate(input);
   if (error) fail(error);
@@ -119,12 +129,12 @@ function main() {
   const outFile = path.join(ARTICLE_DIR, slug + ".html");
   const exists = fs.existsSync(outFile);
 
-  if (exists && !flags.has("--force") && !flags.has("--dry-run")) {
+  if (exists && !opts.force && !opts.dryRun) {
     fail(slug + ".html sudah ada. Pakai --force untuk menimpa.");
   }
 
   let index = null;
-  if (!flags.has("--no-json")) {
+  if (!opts.noJson) {
     const current = JSON.parse(fs.readFileSync(JSON_PATH, "utf8"));
     index = G.ArticleBuilder.upsertIndex(current, entry);
   }
@@ -138,9 +148,9 @@ function main() {
     );
   }
 
-  if (flags.has("--dry-run")) {
+  if (opts.dryRun) {
     console.log("\n--dry-run: tidak ada file yang ditulis.");
-    return;
+    return { slug, entry, written: false };
   }
 
   fs.writeFileSync(outFile, html, "utf8");
@@ -150,6 +160,9 @@ function main() {
     catch (e) { console.warn("sitemap.xml gagal diperbarui: " + e.message); }
   }
   console.log("\nSelesai. Cek hasilnya, lalu commit " + slug + ".html" + (index ? ", assets/data/articles.json, dan sitemap.xml." : "."));
+  return { slug, entry, written: true };
 }
 
-main();
+module.exports = { generateArticle, RESERVED_SLUGS };
+
+if (require.main === module) main();

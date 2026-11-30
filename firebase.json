@@ -23,6 +23,15 @@
     ],
     "headers": [
       {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(jpg|jpeg|png|webp|gif|svg|woff|woff2|ttf|css|js)",
         "headers": [
           {

@@ -81,21 +81,16 @@ Deploy aturan keamanan:
 npm run deploy:rules
 ```
 
-Deploy website (termasuk admin):
+**Website tidak di-deploy ke Firebase Hosting.** Situs hanya tayang di
+`https://www.dialogika.co/blog/` lewat GitHub Pages (push ke branch `main-nextjs`),
+supaya yang terindeks Google hanya satu alamat. Firebase Hosting (`dialogika-blog.web.app`)
+sengaja dinonaktifkan; `npm run deploy` hanya men-deploy aturan Firestore.
+Jangan jalankan `firebase deploy --only hosting` — itu menghidupkan lagi situs duplikat
+(firebase.json tetap memasang header `X-Robots-Tag: noindex` sebagai pengaman).
 
-```bash
-npm run deploy:hosting
-```
-
-Atau sekaligus:
-
-```bash
-npm run deploy
-```
-
-Setelah deploy, buka:
-- Website: `https://dialogika-blog.web.app/`
-- Admin: `https://dialogika-blog.web.app/admin/index.html`
+Setelah push, buka:
+- Website: `https://www.dialogika.co/blog/`
+- Admin: `https://www.dialogika.co/blog/admin/index.html`
 
 ---
 
