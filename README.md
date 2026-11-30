@@ -440,3 +440,12 @@ Aturan yang ditegakkan otomatis (sama dengan skill `/dialogika-blog-engine`):
   kalau tidak ada, cover Dialogika dibuat otomatis (`scripts/make-cover.js`).
 - gambar isi dikompres ke WebP ≤1200px (< 300 KB), alt text memuat judul artikel, gambar dari situs luar ditolak,
   `![alt](foto.jpg "Foto: Nama / Sumber")` jadi caption kredit — aturan lengkap di `assets/pictures/README.md`.
+- peringatan **KANIBALISASI?** kalau judul/keyword mirip artikel yang sudah tayang;
+- internal link ke artikel yang tidak ada ditolak, kurang dari 3 internal link diberi peringatan;
+- kategori Mental Health tanpa kalimat rujukan ke psikolog diberi peringatan.
+
+**Upgrade artikel lama** (mis. ada penelitian baru) — URL lama tetap, tanggal terbit asli tetap, ditambah "Diperbarui":
+
+```bash
+node scripts/import-markdown.js "<artikel-baru.md>" --upgrade=<slug-lama>
+```

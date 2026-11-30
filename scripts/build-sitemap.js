@@ -26,15 +26,16 @@ function xmlEscape(s) {
 }
 
 function isoDate(value) {
-  const d = new Date(value);
-  return isNaN(d) ? "" : d.toISOString().slice(0, 10);
+  const d = new Date(value); // "3 Sep 2024" → tengah malam waktu lokal; pakai tanggal lokal, bukan UTC
+  if (isNaN(d)) return "";
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
 function buildSitemap() {
   const articles = JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "data", "articles.json"), "utf8"))
     .filter((a) => a && a.slug && fs.existsSync(path.join(ROOT, a.slug + ".html")));
 
-  const latest = articles.map((a) => isoDate(a.date)).filter(Boolean).sort().pop() || "";
+  const latest = articles.map((a) => isoDate(a.updated || a.date)).filter(Boolean).sort().pop() || "";
   const urls = [
     { loc: SITE, lastmod: latest },
     { loc: SITE + "artikel/", lastmod: latest },
@@ -49,7 +50,7 @@ function buildSitemap() {
   articles
     .slice()
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .forEach((a) => urls.push({ loc: SITE + encodeURIComponent(a.slug), lastmod: isoDate(a.date) }));
+    .forEach((a) => urls.push({ loc: SITE + encodeURIComponent(a.slug), lastmod: isoDate(a.updated || a.date) }));
 
   const body = urls
     .map((u) => "  <url>\n    <loc>" + xmlEscape(u.loc) + "</loc>" + (u.lastmod ? "\n    <lastmod>" + u.lastmod + "</lastmod>" : "") + "\n  </url>")

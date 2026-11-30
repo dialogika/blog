@@ -116,6 +116,9 @@
       var slug = str(input.slug) || Utils.slugify(title);
       var canonicalUrl = Config.baseUrl + slug;
       var publishedDateIso = Utils.toIsoDateTime(publishedDate);
+      // Artikel yang di-upgrade: tanggal terbit asli tetap, tanggal diperbarui ditambahkan.
+      var modifiedDate = str(input.modifiedDate);
+      var modifiedDateIso = modifiedDate ? Utils.toIsoDateTime(modifiedDate) : publishedDateIso;
 
       var faqJsonLd = Schema.generateFaqSchema(faqs);
       var categoryUrl = Config.categoryUrls[category] || "#";
@@ -133,13 +136,13 @@
         TWITTER_DESCRIPTION: Utils.escapeHtml(ogDesc),
         TWITTER_IMAGE: Utils.escapeHtml(ogImage),
         PUBLISHED_DATE_ISO: publishedDateIso,
-        MODIFIED_DATE_ISO: publishedDateIso,
+        MODIFIED_DATE_ISO: modifiedDateIso,
         ARTICLE_JSON_LD: Schema.generateArticleSchema({
           title: title,
           description: metaDesc,
           image: featuredImageUrl,
           publishedDateIso: publishedDateIso,
-          modifiedDateIso: publishedDateIso,
+          modifiedDateIso: modifiedDateIso,
           canonicalUrl: canonicalUrl,
         }),
         FAQ_JSON_LD_BLOCK: faqJsonLd
@@ -151,6 +154,9 @@
         CATEGORY: Utils.escapeHtml(category),
         AUTHOR: Utils.escapeHtml(author),
         PUBLISHED_DATE_DISPLAY: Utils.formatDate(publishedDate),
+        UPDATED_HTML: modifiedDate
+          ? ' · Diperbarui <time datetime="' + modifiedDateIso + '">' + Utils.escapeHtml(Utils.formatDate(modifiedDate)) + "</time>"
+          : "",
         ARTICLE_H1: Utils.escapeHtml(title),
         ARTICLE_CONTENT: articleContent,
         TAGS_HTML: Render.renderTags(tags, category, categoryUrl),
@@ -167,6 +173,7 @@
         slug: slug,
         title: title,
         date: indexDate(publishedDate),
+        updated: modifiedDate ? indexDate(modifiedDate) : undefined,
         keywords: metaKeywords,
         excerpt: excerptFrom(input, Utils),
         image: featuredImageUrl,
