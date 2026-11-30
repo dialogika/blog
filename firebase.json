@@ -7,7 +7,6 @@
       "**/.*",
       "**/node_modules/**",
       "scripts/**",
-      "blog/blog_backup/**",
       "assets/data/articles_backup.json",
       "**/*.md",
       "package.json",

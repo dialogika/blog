@@ -413,8 +413,7 @@ Kalau desain artikel berubah, cukup ubah `admin/template/blog-template.html`. Ar
 | `404.html` | Halaman tidak ditemukan + pengalih link lama |
 
 - Artikel ditaruh di **root repo** (bukan folder `blog/`). Canonical & `og:url` = `https://www.dialogika.co/blog/<slug>`.
-- `blog/<slug>.html` dan `blog/index.html` hanya **halaman pengalih** ke URL baru — jangan diedit/dihapus,
-  supaya link lama (WhatsApp, sosmed, Google) tetap jalan.
+- Folder `blog/` lama (pengalih `/blog/blog/...`) sudah dihapus; link lama ditangani `404.html`.
 - `404.html` mengalihkan pola lama (`/blog/blog/<slug>.html`, `/blog/read/<slug>/`, `/blog/<slug>.html`)
   ke URL baru kalau slug-nya ada di `assets/data/articles.json`.
 - Setelah menambah artikel: `node scripts/build-sitemap.js` (otomatis kalau lewat `scripts/generate-article.js`).

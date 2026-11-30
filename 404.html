@@ -30,6 +30,8 @@
       var BASE = /(^|\.)dialogika\.co$/.test(location.hostname) ? "/blog/" : "/";
       var path = decodeURIComponent(location.pathname);
       var rel = path.indexOf(BASE) === 0 ? path.slice(BASE.length) : path.replace(/^\//, "");
+      /* Arsip lama /blog/blog/ → /blog/artikel/ */
+      if (/^blog\/?(index\.html?)?$/i.test(rel)) { location.replace(BASE + "artikel/" + location.search); return; }
       var raw = rel
         .replace(/^blog\/(blog_backup\/)?/, "")
         .replace(/^read\//, "")
