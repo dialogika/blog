@@ -14,7 +14,8 @@
     "deploy:rules": "firebase deploy --only firestore",
     "serve": "firebase emulators:start --only hosting",
     "audit:artikel": "node scripts/audit-artikel-lama.js",
-    "cheatsheet": "node scripts/make-cheatsheet.js"
+    "cheatsheet": "node scripts/make-cheatsheet.js",
+    "avatar": "node scripts/make-avatar.js"
   },
   "devDependencies": {
     "firebase-admin": "^12.7.0",

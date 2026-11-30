@@ -63,30 +63,61 @@
     return loadPromise;
   }
 
-  function initAuthorPhoto(db, authorName, avatarSelector) {
-    if (!db || !db.isConfigured() || !authorName) return;
+  /* Foto penulis di lingkaran inisial (kotak meta atas & kotak penulis bawah).
+     Sumber utama: assets/data/authors.json (nama lengkap → assets/images/author/avatar/*.webp);
+     cadangan: Firestore author_profiles/authors. Tanpa foto → inisial tetap tampil. */
+  function slugName(s) {
+    return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function applyAuthorPhoto(avatars, src, alt) {
+    avatars.forEach(function (el) {
+      if (el.querySelector("img")) return;
+      var fallbackText = el.textContent;
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = "Foto " + alt;
+      img.width = 160;
+      img.height = 160;
+      img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:9999px;display:block";
+      img.decoding = "async";
+      img.onerror = function () {
+        img.remove();
+        el.textContent = fallbackText;
+      };
+      el.style.overflow = "hidden";
+      el.style.padding = "0";
+      el.textContent = "";
+      el.appendChild(img);
+    });
+  }
+
+  function initAuthorPhoto(dbPromise, authorName, avatarSelector) {
+    if (!authorName) return;
     var avatars = document.querySelectorAll(avatarSelector);
     if (!avatars.length) return;
 
-    db.getAuthorByName(authorName)
-      .then(function (author) {
-        if (!author || !author.photoURL) return;
-        avatars.forEach(function (el) {
-          var fallbackText = el.textContent;
-          var img = document.createElement("img");
-          img.src = author.photoURL;
-          img.alt = author.name || authorName;
-          img.className = "w-full h-full object-cover rounded-full";
-          img.loading = "lazy";
-          img.onerror = function () {
-            el.textContent = fallbackText;
-          };
-          el.classList.add("overflow-hidden");
-          el.textContent = "";
-          el.appendChild(img);
-        });
+    function fromFirestore() {
+      dbPromise
+        .then(function (db) {
+          if (!db || !db.isConfigured()) return null;
+          return db.getAuthorByName(authorName);
+        })
+        .then(function (author) {
+          if (author && author.photoURL) applyAuthorPhoto(avatars, author.photoURL, author.name || authorName);
+        })
+        .catch(function () {});
+    }
+
+    fetch(ROOT + "assets/data/authors.json")
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (data) {
+        var src = data && data.photos && data.photos[slugName(authorName)];
+        if (src) applyAuthorPhoto(avatars, /^https?:/.test(src) ? src : ROOT + src, authorName);
+        else fromFirestore();
       })
-      .catch(function () {});
+      .catch(fromFirestore);
   }
 
   function initClap(dbPromise, opts) {
@@ -612,11 +643,7 @@
       initNewsletter(dbPromise, opts);
       initDownload(dbPromise, opts.slug);
       initComments(dbPromise, opts.slug);
-      dbPromise
-        .then(function (db) {
-          initAuthorPhoto(db, opts.authorName, opts.avatarSelector);
-        })
-        .catch(function () {});
+      initAuthorPhoto(dbPromise, opts.authorName, opts.avatarSelector);
     },
   };
 })();
