@@ -1,5 +1,5 @@
 /**
- * Import artikel statis (folder blog/ + assets/data/articles.json) ke Firestore.
+ * Import artikel statis (<slug>.html di root repo + assets/data/articles.json) ke Firestore.
  * =============================================================================
  * Pemakaian:
  *   1. npm install
@@ -16,7 +16,7 @@
  *
  * Dokumen ditulis ke koleksi `articles` dengan ID = slug.
  * Isi field `html` adalah seluruh halaman HTML artikel, sehingga bisa
- * ditampilkan langsung oleh blog/article.html?slug=...
+ * ditampilkan langsung oleh article.html?slug=...
  */
 "use strict";
 
@@ -24,7 +24,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const BLOG_DIR = path.join(ROOT, "blog");
+const ARTICLE_DIR = ROOT; // artikel ada di root repo
 const ARTICLES_JSON = path.join(ROOT, "assets", "data", "articles.json");
 const SERVICE_ACCOUNT = path.join(__dirname, "serviceAccountKey.json");
 
@@ -51,13 +51,13 @@ function initFirebase() {
     const serviceAccount = require(path.resolve(credentialPath));
     return admin.initializeApp({
       credential: admin.credential.cert(serviceAccount),
-      projectId: serviceAccount.project_id || "dialogika-co",
+      projectId: serviceAccount.project_id || "dialogika-blog",
     });
   }
 
   return admin.initializeApp({
     credential: admin.credential.applicationDefault(),
-    projectId: process.env.FIREBASE_PROJECT_ID || "dialogika-co",
+    projectId: process.env.FIREBASE_PROJECT_ID || "dialogika-blog",
   });
 }
 
@@ -87,17 +87,17 @@ function extractMeta(html) {
 
 function buildArticles() {
   const index = readArticleIndex();
-  const files = fs
-    .readdirSync(BLOG_DIR)
-    .filter((file) => file.endsWith(".html"))
-    .filter((file) => !["index.html", "article.html"].includes(file));
+  // Daftar artikel diambil dari articles.json (root repo juga berisi index.html, 404.html, dll.)
+  const files = Object.keys(index)
+    .map((slug) => slug + ".html")
+    .filter((file) => fs.existsSync(path.join(ARTICLE_DIR, file)));
 
   const articles = [];
   for (const file of files) {
     const slug = file.replace(/\.html$/i, "");
     if (ONLY && slug !== ONLY) continue;
 
-    const filePath = path.join(BLOG_DIR, file);
+    const filePath = path.join(ARTICLE_DIR, file);
     const html = fs.readFileSync(filePath, "utf-8");
     const meta = extractMeta(html);
     const entry = index[slug] || {};

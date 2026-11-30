@@ -484,7 +484,7 @@
                   accept="image/*"
                 />
                 <div class="form-text">
-                  Pilih file untuk upload ke Firebase Storage, atau isi URL manual.
+                  Pilih gambar untuk menyiapkan path di repo (<code>assets/pictures/{slug}/</code>), atau isi URL manual.
                   Alt text otomatis mengikuti judul artikel.
                 </div>
                 <div id="image-upload-status" class="small mt-1"></div>
@@ -639,12 +639,15 @@
           <h6><i class="bi bi-list-check me-2"></i>Langkah publish artikel</h6>
           <ol>
             <li>
-              <strong>Cara cepat:</strong> klik <strong>Publish ke Firebase</strong>
-              (perlu login). Artikel langsung muncul di website.
+              <strong>Cara utama (disarankan untuk SEO):</strong> klik <strong>Download HTML</strong>, simpan
+              di <strong>root repo</strong> sebagai <code><span class="js-slug">slug</span>.html</code>
+              (sejajar dengan <code>index.html</code>). URL-nya nanti
+              <code>www.dialogika.co/blog/<span class="js-slug">slug</span></code>.
             </li>
             <li>
-              <strong>Cara statis:</strong> klik <strong>Download HTML</strong>, simpan
-              sebagai <code>blog/<span class="js-slug">slug</span>.html</code>.
+              <strong>Publish ke Firebase</strong> (perlu login) menyimpan artikel ke database.
+              Tanpa file HTML di repo, artikel hanya tampil lewat halaman cadangan dan
+              <strong>kurang optimal untuk Google</strong>.
             </li>
             <li>
               Lalu klik <strong>Download articles.json</strong> dan

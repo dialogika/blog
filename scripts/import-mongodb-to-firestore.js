@@ -60,13 +60,13 @@ function initFirebase() {
     const svcAccount = require(path.resolve(credPath));
     return admin.initializeApp({
       credential: admin.credential.cert(svcAccount),
-      projectId: svcAccount.project_id || "dialogika-co",
+      projectId: svcAccount.project_id || "dialogika-blog",
     });
   }
 
   return admin.initializeApp({
     credential: admin.credential.applicationDefault(),
-    projectId: process.env.FIREBASE_PROJECT_ID || "dialogika-co",
+    projectId: process.env.FIREBASE_PROJECT_ID || "dialogika-blog",
   });
 }
 
@@ -277,7 +277,7 @@ async function main() {
     errors.forEach(e => console.log(`  - [${e.id}] ${e.reason}`));
   }
   console.log(`\n🎉 Import selesai! Cek Firestore Console:`);
-  console.log(`   https://console.firebase.google.com/project/dialogika-co/firestore`);
+  console.log(`   https://console.firebase.google.com/project/dialogika-blog/firestore`);
 }
 
 main().catch(err => {

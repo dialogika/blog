@@ -351,7 +351,7 @@ Halaman ini juga menyisipkan beberapa **JSON-LD Schema** di `<head>`:
 Versi komponen (tanpa Tailwind) dari header baru, dipakai di halaman arsip dan 4 halaman kategori. Artikel, beranda, dan `admin/template/blog-template.html` memakai header yang sama versi Tailwind inline. Menu komponen diubah di bagian *Data menu* `dialogika-header.js`.
 
 ```html
-<!-- di <head> (lihat blog/index.html untuk link font lengkap) -->
+<!-- di <head> (lihat artikel/index.html untuk link font lengkap) -->
 <link rel="stylesheet" href="../assets/css/dialogika-header.css" />
 
 <!-- awal <body> -->
@@ -361,12 +361,12 @@ Versi komponen (tanpa Tailwind) dari header baru, dipakai di halaman arsip dan 4
 
 - `active="home"` / `active="artikel"` menandai menu aktif.
 - Header sticky; di bawah 1024px menu pindah ke drawer.
-- Search mengarah ke `blog/index.html?q=...`.
+- Search mengarah ke `artikel/?q=...`.
 - Icon Material baru → tambahkan namanya ke parameter `icon_names` (urut abjad).
 
 **Footer tetap footer lama:** `<main-footer></main-footer>` + `assets/js/headerfooter.js`.
 
-### Halaman Arsip (`blog/index.html`)
+### Halaman Arsip (`artikel/index.html` → `www.dialogika.co/blog/artikel/`)
 
 **File:** `assets/css/dialogika-archive.css`, `assets/js/archive.js`
 
@@ -382,7 +382,7 @@ Ada dua cara membuat artikel baru. Keduanya memakai modul yang sama (`admin/js/a
 
 1. Jalankan server lokal dari root repo (misal `python -m http.server 8000`), buka `http://localhost:8000/admin/`.
 2. Isi form, klik **Generate HTML** → **Preview** untuk cek.
-3. **Download HTML** → simpan sebagai `blog/<slug>.html`.
+3. **Download HTML** → simpan di root repo sebagai `<slug>.html` (URL: `www.dialogika.co/blog/<slug>`).
 4. **Download articles.json** → timpa `assets/data/articles.json`. Langkah ini membuat artikel muncul di beranda, arsip, halaman kategori, dan "Artikel Terkait".
 5. Commit & push kedua file.
 
@@ -392,9 +392,31 @@ Ada dua cara membuat artikel baru. Keduanya memakai modul yang sama (`admin/js/a
 
 ```bash
 node scripts/generate-article.js --contoh          # buat artikel-baru.json sebagai contoh
-node scripts/generate-article.js artikel-baru.json # tulis blog/<slug>.html + update articles.json
+node scripts/generate-article.js artikel-baru.json # tulis <slug>.html di root + update articles.json + sitemap.xml
 ```
 
 Opsi: `--dry-run` (hanya cek), `--force` (timpa HTML yang sudah ada), `--no-json` (tanpa update articles.json). Isi artikel bisa ditulis di `contentHtml` atau di file terpisah lewat `contentFile`.
 
 Kalau desain artikel berubah, cukup ubah `admin/template/blog-template.html`. Artikel baru dari kedua generator otomatis ikut. Artikel format lama bisa dikonversi ke tampilan baru dengan `node scripts/apply-new-template.js`.
+
+---
+
+## Struktur URL
+
+| File di repo | URL live |
+|---|---|
+| `index.html` | `https://www.dialogika.co/blog/` |
+| `<slug>.html` (root repo) | `https://www.dialogika.co/blog/<slug>` |
+| `artikel/index.html` (semua artikel) | `https://www.dialogika.co/blog/artikel/` |
+| `communication/index.html`, dst. | `https://www.dialogika.co/blog/communication/` |
+| `sitemap.xml` | `https://www.dialogika.co/blog/sitemap.xml` |
+| `404.html` | Halaman tidak ditemukan + pengalih link lama |
+
+- Artikel ditaruh di **root repo** (bukan folder `blog/`). Canonical & `og:url` = `https://www.dialogika.co/blog/<slug>`.
+- `blog/<slug>.html` dan `blog/index.html` hanya **halaman pengalih** ke URL baru — jangan diedit/dihapus,
+  supaya link lama (WhatsApp, sosmed, Google) tetap jalan.
+- `404.html` mengalihkan pola lama (`/blog/blog/<slug>.html`, `/blog/read/<slug>/`, `/blog/<slug>.html`)
+  ke URL baru kalau slug-nya ada di `assets/data/articles.json`.
+- Setelah menambah artikel: `node scripts/build-sitemap.js` (otomatis kalau lewat `scripts/generate-article.js`).
+- Preview lokal butuh server yang mendukung URL tanpa `.html` (mis. `npm run serve`); `python -m http.server`
+  tidak mendukungnya, jadi link antar halaman akan 404 di sana.

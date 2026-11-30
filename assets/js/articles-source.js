@@ -22,19 +22,17 @@
   }
 
   /**
-   * Seragamkan URL artikel agar selalu mengarah ke <ROOT>blog/<slug>.html,
+   * Seragamkan URL artikel agar selalu mengarah ke <ROOT><slug> (www.dialogika.co/blog/<slug>),
    * sehingga berfungsi baik di root domain (/), subfolder (/blog-dialogika/),
    * maupun preview lokal.
    */
   function normalizeUrls(list) {
     return (Array.isArray(list) ? list : []).map(function (article) {
       if (!article) return article;
-      var raw = typeof article.url === "string" ? article.url.trim() : "";
-      if (raw && !/^https?:\/\//i.test(raw)) {
-        var rel = raw.replace(/^\/?(?:blog-dialogika\/)?/, "");
-        article.url = ROOT + rel;
-      } else if (!raw && article.slug) {
-        article.url = ROOT + "blog/" + encodeURIComponent(article.slug) + ".html";
+      if (article.slug) {
+        article.url = ROOT + encodeURIComponent(article.slug);
+      } else if (typeof article.url === "string" && !/^https?:\/\//i.test(article.url)) {
+        article.url = ROOT + article.url.replace(/^\/+/, "");
       }
       return article;
     });

@@ -169,7 +169,7 @@
         keywords: metaKeywords,
         excerpt: excerptFrom(input, Utils),
         image: featuredImageUrl,
-        url: Config.articleUrlPrefix + slug + ".html",
+        url: Config.articleUrlPrefix + slug,
         category: category,
       };
 

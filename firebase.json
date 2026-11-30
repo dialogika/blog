@@ -18,8 +18,8 @@
     ],
     "rewrites": [
       {
-        "source": "/blog/*.html",
-        "destination": "/blog/article.html"
+        "source": "/*",
+        "destination": "/article.html"
       }
     ],
     "headers": [
@@ -32,13 +32,11 @@
           }
         ]
       }
-    ]
+    ],
+    "cleanUrls": true
   },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
-  },
-  "storage": {
-    "rules": "storage.rules"
   }
 }

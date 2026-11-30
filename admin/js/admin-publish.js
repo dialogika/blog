@@ -155,6 +155,12 @@
     }
   }
 
+  /**
+   * Gambar artikel disimpan di repo GitHub, bukan Firebase Storage:
+   *   assets/pictures/{slug-artikel}/{nama-file}
+   * Saat file dipilih, field URL diisi otomatis dengan URL publiknya,
+   * lalu penulis tinggal menaruh file di folder itu dan commit + push.
+   */
   function bindImageUpload() {
     var input = $("field-featured-image-file");
     if (!input) return;
@@ -164,40 +170,35 @@
       var status = $("image-upload-status");
       if (!file) return;
 
-      if (!configured) {
-        if (status) status.innerHTML = '<span class="text-danger">Firebase belum dikonfigurasi.</span>';
+      var Config = window.BlogGenerator.Config;
+      var Utils = window.BlogGenerator.Utils;
+      var slug = Utils.slugify(rawValue("field-title"));
+      if (!slug) {
+        if (status) status.innerHTML = '<span class="text-danger">Isi judul artikel dulu supaya nama folder gambarnya jelas.</span>';
+        input.value = "";
         return;
       }
-      if (!currentUser) {
-        if (status) status.innerHTML = '<span class="text-danger">Login dulu untuk upload gambar.</span>';
-        return;
-      }
+
+      var dot = file.name.lastIndexOf(".");
+      var ext = dot > -1 ? file.name.slice(dot).toLowerCase() : "";
+      var base = Utils.slugify(dot > -1 ? file.name.slice(0, dot) : file.name) || "gambar";
+      var fileName = base + ext;
+      var repoPath = Config.picturesDir + slug + "/" + fileName;
+      var publicUrl = Config.assetsBaseUrl + repoPath;
+
+      var urlInput = $("field-featured-image");
+      if (urlInput) urlInput.value = publicUrl;
 
       if (status) {
+        var blobUrl = URL.createObjectURL(file);
         status.innerHTML =
-          '<span class="text-primary"><span class="spinner-border spinner-border-sm me-1"></span>Mengupload…</span>';
+          '<div class="alert alert-info py-2 px-3 mb-0">' +
+            "URL sudah diisi. Agar gambar tampil, simpan file ini di repo GitHub:<br />" +
+            "<code>" + Utils.escapeHtml(repoPath) + "</code><br />" +
+            '<a href="' + blobUrl + '" download="' + Utils.escapeHtml(fileName) + '">Download file dengan nama yang benar</a>' +
+            " → taruh di folder <code>" + Utils.escapeHtml(Config.picturesDir + slug + "/") + "</code> → commit &amp; push." +
+          "</div>";
       }
-
-      var slug = (window.BlogGenerator.Utils.slugify(rawValue("field-title")) || "artikel") + "-" + Date.now();
-      var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      var path = "articles/images/" + slug + "/" + safeName;
-
-      window.BlogDB.uploadFile(file, path)
-        .then(function (url) {
-          var urlInput = $("field-featured-image");
-          if (urlInput) urlInput.value = url;
-          if (status) {
-            status.innerHTML = '<span class="text-success">Gambar berhasil diupload.</span>';
-          }
-        })
-        .catch(function (error) {
-          if (status) {
-            status.innerHTML =
-              '<span class="text-danger">Upload gagal: ' +
-              ((error && error.message) || "unknown error") +
-              "</span>";
-          }
-        });
     });
   }
 

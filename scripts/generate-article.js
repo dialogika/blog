@@ -31,7 +31,11 @@ const vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const ADMIN_JS = path.join(ROOT, "admin", "js");
 const TEMPLATE_PATH = path.join(ROOT, "admin", "template", "blog-template.html");
-const BLOG_DIR = path.join(ROOT, "blog");
+// Artikel disimpan di root repo → URL www.dialogika.co/blog/<slug>
+const ARTICLE_DIR = ROOT;
+// Nama yang dipakai halaman/folder lain — tidak boleh jadi slug artikel.
+const RESERVED_SLUGS = new Set(["index", "article", "404", "admin", "artikel", "assets", "blog", "scripts",
+  "communication", "mental-health", "public-speaking", "self-development", "sitemap"]);
 const JSON_PATH = path.join(ROOT, "assets", "data", "articles.json");
 
 const args = process.argv.slice(2);
@@ -111,11 +115,12 @@ function main() {
 
   const { slug, data, entry } = G.ArticleBuilder.build(input);
   const html = G.TemplateProcessor.process(fs.readFileSync(TEMPLATE_PATH, "utf8"), data);
-  const outFile = path.join(BLOG_DIR, slug + ".html");
+  if (RESERVED_SLUGS.has(slug)) fail('slug "' + slug + '" bentrok dengan halaman lain. Ganti judul/slug.');
+  const outFile = path.join(ARTICLE_DIR, slug + ".html");
   const exists = fs.existsSync(outFile);
 
   if (exists && !flags.has("--force") && !flags.has("--dry-run")) {
-    fail("blog/" + slug + ".html sudah ada. Pakai --force untuk menimpa.");
+    fail(slug + ".html sudah ada. Pakai --force untuk menimpa.");
   }
 
   let index = null;
@@ -126,7 +131,7 @@ function main() {
 
   console.log("Artikel   : " + entry.title);
   console.log("Kategori  : " + entry.category + " | Tanggal: " + entry.date);
-  console.log("File HTML : blog/" + slug + ".html" + (exists ? " (ditimpa)" : " (baru)"));
+  console.log("File HTML : " + slug + ".html" + (exists ? " (ditimpa)" : " (baru)"));
   if (index) {
     console.log(
       "articles.json: entri " + (index.replaced ? "diperbarui" : "ditambahkan") + " (total " + index.list.length + " artikel)"
@@ -140,7 +145,11 @@ function main() {
 
   fs.writeFileSync(outFile, html, "utf8");
   if (index) fs.writeFileSync(JSON_PATH, G.ArticleBuilder.stringifyIndex(index.list), "utf8");
-  console.log("\nSelesai. Cek hasilnya, lalu commit blog/" + slug + ".html" + (index ? " dan assets/data/articles.json." : "."));
+  if (index) {
+    try { require("./build-sitemap.js").buildSitemap(); console.log("sitemap.xml diperbarui."); }
+    catch (e) { console.warn("sitemap.xml gagal diperbarui: " + e.message); }
+  }
+  console.log("\nSelesai. Cek hasilnya, lalu commit " + slug + ".html" + (index ? ", assets/data/articles.json, dan sitemap.xml." : "."));
 }
 
 main();

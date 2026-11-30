@@ -4,7 +4,11 @@
  * Butuh scripts/serviceAccountKey.json (lihat FIREBASE-SETUP.md).
  *
  * Contoh:
- *   node scripts/create-author-account.js --email=penulis@dialogika.co --password=Rahasia123 --name="Nama Penulis" --role="Content Writer"
+ *   node scripts/create-author-account.js --email=penulis@dialogika.co --password=Rahasia123 --name="Nama Penulis" --role="Content Writer" --access=editor
+ *
+ * --role   = jabatan yang tampil di artikel (bebas, mis. "Content Writer")
+ * --access = hak akses di users/{uid}.role: admin | editor | contributor (default: editor)
+ *            Akun pertama sebaiknya --access=admin.
  *
  * Akun Firebase Authentication dan dokumen di koleksi `authors` memakai email
  * yang sama, sehingga saat login di admin nama penulis otomatis terpilih.
@@ -38,6 +42,11 @@ async function main() {
   const password = arg("password");
   const name = arg("name") || email.split("@")[0];
   const role = arg("role") || "Penulis";
+  const access = arg("access") || "editor";
+  if (!["admin", "editor", "contributor"].includes(access)) {
+    console.error("--access harus admin, editor, atau contributor.");
+    process.exit(1);
+  }
 
   if (!email || !password) {
     console.error(
@@ -62,7 +71,7 @@ async function main() {
   if (!admin.apps.length) {
     admin.initializeApp({
       credential: admin.credential.cert(serviceAccount),
-      projectId: serviceAccount.project_id || "dialogika-co",
+      projectId: serviceAccount.project_id || "dialogika-blog",
     });
   }
 
@@ -104,6 +113,36 @@ async function main() {
     );
 
   console.log(`Data penulis disimpan di authors/${authorId}.`);
+
+  // Profil akses (role) — dipakai firestore.rules & storage.rules.
+  const db = admin.firestore();
+  const userRef = db.collection("users").doc(user.uid);
+  const existing = await userRef.get();
+  let username = existing.exists ? existing.data().username : "";
+  if (!username) {
+    const base = (slugify(name).replace(/-/g, "_") || "user").slice(0, 24);
+    username = base.length >= 3 ? base : base + "_" + user.uid.slice(0, 4).toLowerCase();
+    let n = 1;
+    while ((await db.collection("usernames").doc(username).get()).exists) {
+      username = `${base}_${++n}`;
+    }
+    await db.collection("usernames").doc(username).set({ uid: user.uid });
+  }
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  await userRef.set(
+    {
+      username,
+      displayName: name,
+      photoURL: user.photoURL || "",
+      bio: existing.exists ? existing.data().bio || "" : "",
+      role: access,
+      status: "active",
+      ...(existing.exists ? {} : { createdAt: now }),
+      updatedAt: now,
+    },
+    { merge: true }
+  );
+  console.log(`Profil akses disimpan di users/${user.uid} (role: ${access}, username: ${username}).`);
   console.log("Penulis sudah bisa login di admin/index.html.");
 }
 

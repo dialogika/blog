@@ -7,11 +7,12 @@
     "import:articles": "node scripts/import-to-firestore.js",
     "import:articles:dry": "node scripts/import-to-firestore.js --dry-run",
     "import:mongodb": "node scripts/import-mongodb-to-firestore.js",
+    "seed:collections": "node scripts/seed-collections.js",
     "import:mongodb:dry": "node scripts/import-mongodb-to-firestore.js --dry-run",
     "create:author": "node scripts/create-author-account.js",
     "deploy": "firebase deploy",
     "deploy:hosting": "firebase deploy --only hosting",
-    "deploy:rules": "firebase deploy --only firestore:rules,storage",
+    "deploy:rules": "firebase deploy --only firestore",
     "serve": "firebase emulators:start --only hosting"
   },
   "devDependencies": {

@@ -13,11 +13,11 @@
    - Pasang <script> TEPAT setelah tag <dialogika-header> agar header
      langsung tampil tanpa "kedip" (tidak menunggu seluruh halaman).
    - Path otomatis dihitung dari lokasi file JS ini, jadi berfungsi di
-     root (index.html) maupun di subfolder (blog/, communication/, ...).
+     root (index.html) maupun di subfolder (artikel/, communication/, ...).
    - Menu aktif otomatis terdeteksi. Bisa dipaksa dengan atribut:
        <dialogika-header active="home"></dialogika-header>
        <dialogika-header active="artikel"></dialogika-header>
-   - Pencarian mengarah ke arsip blog/index.html?q=...; jika sedang di
+   - Pencarian mengarah ke arsip artikel/?q=...; jika sedang di
      halaman arsip (body[data-page="archive"]) akan memicu event
      "archive:search" sehingga hasil langsung tersaring tanpa reload.
    ===================================================================== */
@@ -183,7 +183,7 @@
 
   function searchForm(id, extraClass) {
     return (
-      '<form class="dlg-search dlg-search-form' + (extraClass || "") + '" role="search" action="' + url("blog/index.html") + '" method="get">' +
+      '<form class="dlg-search dlg-search-form' + (extraClass || "") + '" role="search" action="' + url("artikel/") + '" method="get">' +
       '<button class="dlg-search__btn" type="submit" aria-label="Cari">' + icon("search") + "</button>" +
       '<label class="dlg-sr-only" for="' + id + '">Cari artikel</label>' +
       '<input class="dlg-search__input" id="' + id + '" name="q" type="search" autocomplete="off" placeholder="Cari artikel, topik, atau program..." />' +
@@ -226,10 +226,10 @@
       "</div></div>" +
       /* 2. Mid area */
       '<div class="dlg-mid"><div class="dlg-wrap">' +
-      '<a class="dlg-logo" href="' + url("index.html") + '" aria-label="Blog Dialogika - Beranda"><img src="' + url("assets/images/logo/logo.png") + '" alt="Dialogika" width="132" height="40" /></a>' +
+      '<a class="dlg-logo" href="' + url("") + '" aria-label="Blog Dialogika - Beranda"><img src="' + url("assets/images/logo/logo.png") + '" alt="Dialogika" width="132" height="40" /></a>' +
       '<div class="dlg-actions">' +
       '<div class="dlg-search-holder">' + searchForm("dlg-search-input") + "</div>" +
-      '<a class="dlg-circle" href="' + url("blog/index.html") + '" aria-label="Artikel terbaru" title="Artikel terbaru">' + icon("notifications") + '<span class="dlg-circle__dot"></span></a>' +
+      '<a class="dlg-circle" href="' + url("artikel/") + '" aria-label="Artikel terbaru" title="Artikel terbaru">' + icon("notifications") + '<span class="dlg-circle__dot"></span></a>' +
       '<a class="dlg-circle" href="' + SITE + '" aria-label="Website Dialogika" title="Website Dialogika">' + icon("person") + "</a>" +
       '<a class="dlg-btn-wa" href="' + WA_URL + '" target="_blank" rel="noopener noreferrer">' + WA_SVG + "<span>Konsultasi</span></a>" +
       '<button class="dlg-circle dlg-burger" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="dlg-drawer">' + icon("menu") + "</button>" +
@@ -239,7 +239,7 @@
       '<div class="dlg-bottom"><div class="dlg-wrap">' +
       renderSocial() +
       '<nav class="dlg-nav" aria-label="Navigasi utama">' +
-      navLink("home", active, "Home", url("index.html")) +
+      navLink("home", active, "Home", url("")) +
       '<div class="dlg-dd">' +
       '<button class="dlg-nav__link" type="button" aria-haspopup="true"><span>Program</span>' + icon("expand_more") + "</button>" +
       '<div class="dlg-dd__panel"><div class="dlg-menu">' + renderProgramMenu() + "</div></div>" +
@@ -253,7 +253,7 @@
       '<button class="dlg-nav__link" type="button" aria-haspopup="true"><span>More</span>' + icon("expand_more") + "</button>" +
       '<div class="dlg-dd__panel dlg-dd__panel--right dlg-dd__panel--w72"><div class="dlg-menu dlg-menu--lg">' + renderMore() + "</div></div>" +
       "</div>" +
-      navLink("artikel", active, "Artikel", url("blog/index.html")) +
+      navLink("artikel", active, "Artikel", url("artikel/")) +
       "</nav>" +
       "</div></div>" +
       "</div>" +
@@ -265,7 +265,7 @@
       '<div class="dlg-drawer__body">' +
       '<div class="dlg-drawer__search">' + searchForm("dlg-search-input-m") + "</div>" +
       '<nav class="dlg-drawer__nav" aria-label="Navigasi mobile">' +
-      '<a href="' + url("index.html") + '"' + (active === "home" ? ' class="is-active"' : "") + ">Home</a>" +
+      '<a href="' + url("") + '"' + (active === "home" ? ' class="is-active"' : "") + ">Home</a>" +
       "<details><summary>Program" + icon("expand_more") + '</summary><div class="dlg-drawer__group">' +
       PROGRAM.filter(function (g) { return g !== "sep"; }).map(function (g) {
         return "<small>" + esc(g.label) + "</small>" + g.items.filter(function (i) { return i !== "sep"; }).map(function (i) {
@@ -282,7 +282,7 @@
       "<details><summary>More" + icon("expand_more") + '</summary><div class="dlg-drawer__group">' +
       MORE.map(function (i) { return '<a href="' + esc(i.href) + '"><span>' + esc(i.label) + "</span></a>"; }).join("") +
       "</div></details>" +
-      '<a href="' + url("blog/index.html") + '"' + (active === "artikel" ? ' class="is-active"' : "") + ">Artikel</a>" +
+      '<a href="' + url("artikel/") + '"' + (active === "artikel" ? ' class="is-active"' : "") + ">Artikel</a>" +
       "</nav>" +
       "</div>" +
       '<div class="dlg-drawer__foot">' +
@@ -347,7 +347,7 @@
         }
         if (!query) {
           event.preventDefault();
-          window.location.href = url("blog/index.html");
+          window.location.href = url("artikel/");
         }
       });
     });

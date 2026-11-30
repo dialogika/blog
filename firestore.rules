@@ -1,31 +1,185 @@
 rules_version = '2';
 
+// Skema lengkap tiap koleksi: lihat FIRESTORE-SCHEMA.md
+//
+// Hak akses berbasis role di users/{uid}.role:
+//   contributor → bisa menulis draft & mengajukan review, berkomentar
+//   editor      → bisa publish/ubah semua artikel, moderasi komentar, lihat leads
+//   admin       → semua hak editor + mengubah role user
+// Password TIDAK disimpan di Firestore — login ditangani Firebase Authentication.
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Helper ----------
     function signedIn() {
       return request.auth != null;
     }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function role() {
+      return hasProfile() ? userDoc().data.role : '';
+    }
+    function isActive() {
+      return hasProfile() && userDoc().data.status == 'active';
+    }
+    function isAdmin() {
+      return isActive() && role() == 'admin';
+    }
+    function isStaff() {
+      return isActive() && role() in ['admin', 'editor'];
+    }
+    function isContributor() {
+      return isActive() && role() in ['admin', 'editor', 'contributor'];
+    }
+    function str(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function validEmail(v) {
+      return str(v, 5, 254) && v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+    function validUsername(v) {
+      return v is string && v.matches('^[a-z0-9_]{3,30}$');
+    }
 
-    // Artikel blog.
-    // - Publik hanya bisa membaca artikel berstatus "published".
-    // - Admin yang login bisa membaca draft dan menulis/menghapus.
+    // ---------- Akun user ----------
+    // Profil user (publik). Email tidak disimpan di sini — sudah ada di Firebase Auth.
+    // Foto profil disimpan di repo GitHub (assets/images/author/{username}.jpg),
+    // jadi photoURL hanya diisi oleh staff setelah file di-push.
+    match /users/{uid} {
+      allow read: if true;
+      // Daftar sendiri: role selalu 'contributor', status 'active'.
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['username', 'displayName', 'photoURL', 'bio', 'role', 'status', 'createdAt', 'updatedAt'])
+        && validUsername(request.resource.data.username)
+        && str(request.resource.data.displayName, 1, 80)
+        && request.resource.data.get('photoURL', '') == ''
+        && request.resource.data.role == 'contributor'
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username));
+      // User boleh ubah profilnya sendiri, tapi tidak role/status/username.
+      allow update: if (isSelf(uid)
+          && changedOnly(['displayName', 'bio', 'updatedAt'])
+          && str(request.resource.data.displayName, 1, 80)
+          && (!('bio' in request.resource.data) || str(request.resource.data.bio, 0, 500)))
+        || (isStaff() && changedOnly(['photoURL', 'updatedAt'])
+          && request.resource.data.photoURL.matches('^https://www\\.dialogika\\.co/blog/assets/images/author/[a-z0-9_.-]+$'))
+        || (isAdmin() && changedOnly(['role', 'status', 'updatedAt'])
+          && request.resource.data.role in ['contributor', 'editor', 'admin']
+          && request.resource.data.status in ['active', 'suspended']);
+      allow delete: if isAdmin();
+    }
+
+    // Penanda username unik: usernames/{username} → { uid }.
+    // Dibuat dalam satu batch bersama users/{uid}.
+    match /usernames/{username} {
+      allow read: if true;
+      allow create: if signedIn()
+        && validUsername(username)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == username;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Artikel ----------
+    // Publik: hanya artikel 'published'.
+    // Contributor: tulis artikel sendiri berstatus draft/review.
+    // Editor/admin: semua.
     match /articles/{slug} {
-      allow read: if signedIn()
-        || (resource != null && resource.data.status == 'published');
-      allow create, update, delete: if signedIn();
+      allow read: if (resource != null && resource.data.status == 'published')
+        || isStaff()
+        || (isContributor() && resource != null && resource.data.authorUid == request.auth.uid);
+      allow create: if isStaff()
+        || (isContributor()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review']);
+      allow update: if isStaff()
+        || (isContributor()
+          && resource.data.authorUid == request.auth.uid
+          && resource.data.status in ['draft', 'review', 'rejected']
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review']);
+      allow delete: if isStaff()
+        || (isContributor() && resource.data.authorUid == request.auth.uid
+          && resource.data.status == 'draft');
     }
 
-    // Data penulis (termasuk email) hanya untuk admin yang login.
+    // Data penulis internal (termasuk email) — hanya staff.
     match /authors/{authorId} {
-      allow read, write: if signedIn();
+      allow read, write: if isStaff();
     }
 
-    // Profil publik penulis (tanpa email) untuk menampilkan foto profil di artikel.
+    // Profil publik penulis (tanpa email) untuk foto profil di artikel.
     match /author_profiles/{authorId} {
       allow read: if true;
-      allow write: if signedIn();
+      allow write: if isStaff();
     }
 
+    // ---------- Lead magnet (cheatsheet / workbook / template) ----------
+    // Metadata file yang bisa diunduh, terkait ke satu/lebih artikel.
+    match /downloads/{downloadId} {
+      allow read: if resource.data.active == true || isStaff();
+      allow write: if isStaff();
+    }
+
+    // Data orang yang mengunduh: nama, email, WhatsApp.
+    // Publik hanya bisa MENAMBAH, tidak bisa membaca/mengubah/menghapus.
+    match /leads/{leadId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'whatsapp', 'downloadId', 'articleSlug', 'consent', 'source', 'uid', 'createdAt'])
+        && str(request.resource.data.name, 2, 100)
+        && validEmail(request.resource.data.email)
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.matches('^\\+?[0-9]{9,15}$')
+        && str(request.resource.data.downloadId, 1, 120)
+        && exists(/databases/$(database)/documents/downloads/$(request.resource.data.downloadId))
+        && str(request.resource.data.articleSlug, 1, 200)
+        && request.resource.data.consent == true
+        && (!('source' in request.resource.data) || request.resource.data.source is map)
+        && (!('uid' in request.resource.data) || isSelf(request.resource.data.uid))
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isStaff();
+      allow update: if false;
+    }
+
+    // ---------- Komentar ----------
+    // Harus login untuk berkomentar. Balasan memakai parentId.
+    match /comments/{commentId} {
+      allow read: if (resource.data.status == 'published')
+        || isStaff()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isActive()
+        && request.resource.data.keys().hasOnly(['articleSlug', 'uid', 'authorName', 'authorPhoto', 'body', 'parentId', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && str(request.resource.data.articleSlug, 1, 200)
+        && str(request.resource.data.authorName, 1, 80)
+        && str(request.resource.data.body, 1, 2000)
+        && (request.resource.data.parentId == null || request.resource.data.parentId is string)
+        && request.resource.data.status == 'published'
+        && request.resource.data.createdAt == request.time;
+      // Pemilik hanya bisa mengedit isi; staff bisa mengubah status (moderasi).
+      allow update: if (signedIn() && resource.data.uid == request.auth.uid
+          && resource.data.status == 'published'
+          && changedOnly(['body', 'updatedAt'])
+          && str(request.resource.data.body, 1, 2000)
+          && request.resource.data.updatedAt == request.time)
+        || (isStaff() && changedOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['published', 'hidden']);
+      allow delete: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---------- Engagement ----------
     // Jumlah clap per artikel (publik dapat membaca & menambah/mengurangi secara terkontrol).
     match /article_claps/{slug} {
       allow read: if true;
@@ -40,13 +194,159 @@ service cloud.firestore {
         && request.resource.data.count <= resource.data.count + 50;
     }
 
-    // Subscriber newsletter: publik hanya bisa mendaftar (create/update email valid),
-    // hanya admin yang login dapat membaca daftar email.
+    // Subscriber newsletter: publik hanya bisa mendaftar, hanya staff yang dapat membaca.
     match /newsletter_subscribers/{emailId} {
-      allow read: if signedIn();
+      allow read: if isStaff();
       allow create, update: if request.resource.data.keys().hasOnly(['email', 'sourceSlug', 'subscribedAt'])
-        && request.resource.data.email is string
-        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+        && validEmail(request.resource.data.email);
+    }
+
+    // ---------- Statistik artikel ----------
+    // article_stats/{slug}: { views, downloads, comments, updatedAt }.
+    // Publik hanya bisa menambah views/downloads tepat +1 per tulis; comments ±1 oleh user login.
+    function bump(key, minDelta, maxDelta) {
+      return request.resource.data.get(key, 0) is int
+        && request.resource.data.get(key, 0) - (resource == null ? 0 : resource.data.get(key, 0)) >= minDelta
+        && request.resource.data.get(key, 0) - (resource == null ? 0 : resource.data.get(key, 0)) <= maxDelta;
+    }
+    function validStatsWrite() {
+      return request.resource.data.keys().hasOnly(['views', 'downloads', 'comments', 'updatedAt'])
+        && bump('views', 0, 1)
+        && bump('downloads', 0, 1)
+        && (signedIn() ? bump('comments', -1, 1) : bump('comments', 0, 0))
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /article_stats/{slug} {
+      allow read: if true;
+      allow create, update: if isStaff() || validStatsWrite();
+      allow delete: if isStaff();
+    }
+
+    // ---------- Riwayat revisi artikel ----------
+    // articles/{slug}/revisions/{revId} — tidak bisa diubah setelah dibuat.
+    match /articles/{slug}/revisions/{revId} {
+      function article() {
+        return get(/databases/$(database)/documents/articles/$(slug));
+      }
+      function isArticleOwner() {
+        return isContributor()
+          && exists(/databases/$(database)/documents/articles/$(slug))
+          && article().data.authorUid == request.auth.uid;
+      }
+      allow read: if isStaff() || isArticleOwner();
+      allow create: if request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['action', 'actorUid', 'actorName', 'status', 'title', 'html', 'note', 'createdAt'])
+        && (!('note' in request.resource.data) || str(request.resource.data.note, 0, 2000))
+        && ((isStaff() && request.resource.data.action in ['edit', 'submit', 'approve', 'reject', 'publish', 'unpublish'])
+          || (isArticleOwner() && request.resource.data.action in ['edit', 'submit']));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Konten yang dikelola staff (publik baca) ----------
+    // Pengaturan situs: site_settings/general, site_settings/sidebar_promo, dll.
+    match /site_settings/{docId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // Kategori blog: categories/{slug}.
+    match /categories/{slug} {
+      allow read: if resource.data.active == true || isStaff();
+      allow write: if isStaff();
+    }
+
+    // Seri / learning path: series/{slug}.
+    match /series/{slug} {
+      allow read: if resource.data.active == true || isStaff();
+      allow write: if isStaff();
+    }
+
+    // Program / kelas Dialogika yang dipromosikan di artikel.
+    match /programs/{programId} {
+      allow read: if resource.data.active == true || isStaff();
+      allow write: if isStaff();
+    }
+
+    // Redirect URL lama → baru (dibaca halaman 404 untuk redirect sisi klien).
+    match /redirects/{redirectId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // ---------- Minat program (seperti leads) ----------
+    match /program_interests/{interestId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'whatsapp', 'programId', 'articleSlug', 'message', 'consent', 'source', 'uid', 'createdAt'])
+        && str(request.resource.data.name, 2, 100)
+        && validEmail(request.resource.data.email)
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.matches('^\\+?[0-9]{9,15}$')
+        && str(request.resource.data.programId, 1, 120)
+        && exists(/databases/$(database)/documents/programs/$(request.resource.data.programId))
+        && (!('articleSlug' in request.resource.data) || str(request.resource.data.articleSlug, 1, 200))
+        && (!('message' in request.resource.data) || str(request.resource.data.message, 0, 1000))
+        && request.resource.data.consent == true
+        && (!('source' in request.resource.data) || request.resource.data.source is map)
+        && (!('uid' in request.resource.data) || isSelf(request.resource.data.uid))
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isStaff();
+      allow update: if isStaff() && changedOnly(['followUpStatus', 'followUpNote', 'updatedAt']);
+    }
+
+    // ---------- Laporan komentar ----------
+    // ID dokumen wajib "{commentId}_{uid}" → satu user hanya bisa lapor satu kali per komentar.
+    match /comment_reports/{reportId} {
+      allow create: if isActive()
+        && reportId == request.resource.data.commentId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['commentId', 'articleSlug', 'reason', 'note', 'reporterUid', 'status', 'createdAt'])
+        && exists(/databases/$(database)/documents/comments/$(request.resource.data.commentId))
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reason in ['spam', 'kasar', 'sara', 'promosi', 'lainnya']
+        && (!('note' in request.resource.data) || str(request.resource.data.note, 0, 500))
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isStaff();
+      allow update: if isStaff() && changedOnly(['status', 'resolvedBy', 'resolvedAt'])
+        && request.resource.data.status in ['open', 'resolved', 'dismissed'];
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Data pribadi user ----------
+    // Artikel yang disimpan: users/{uid}/bookmarks/{slug}.
+    match /users/{uid}/bookmarks/{slug} {
+      allow read, delete: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['articleSlug', 'title', 'image', 'createdAt'])
+        && request.resource.data.articleSlug == slug;
+    }
+
+    // Notifikasi: users/{uid}/notifications/{id}.
+    // Dibuat oleh staff, atau oleh user lain saat membalas komentar (type 'comment_reply').
+    match /users/{uid}/notifications/{notifId} {
+      allow read, delete: if isSelf(uid);
+      allow update: if isSelf(uid) && changedOnly(['read']) && request.resource.data.read is bool;
+      allow create: if request.resource.data.keys().hasOnly(['type', 'title', 'body', 'link', 'actorUid', 'actorName', 'read', 'createdAt'])
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && str(request.resource.data.title, 1, 120)
+        && (!('body' in request.resource.data) || str(request.resource.data.body, 0, 500))
+        && (isStaff()
+          || (isActive() && !isSelf(uid)
+            && request.resource.data.actorUid == request.auth.uid
+            && request.resource.data.type == 'comment_reply'));
+    }
+
+    // ---------- Audit log ----------
+    // Catatan aksi staff. Tidak bisa diubah/dihapus.
+    match /audit_logs/{logId} {
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['action', 'targetType', 'targetId', 'actorUid', 'actorName', 'details', 'createdAt'])
+        && request.resource.data.actorUid == request.auth.uid
+        && str(request.resource.data.action, 1, 60)
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
     }
 
     // Tolak akses lain secara default.
