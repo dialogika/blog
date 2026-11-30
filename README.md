@@ -458,6 +458,16 @@ Aturan lain yang ditegakkan script jembatan:
 - **Klaim**: harga, diskon/promo, jumlah alumni, janji hasil ("dijamin …") ditolak, kecuali `--izinkan-klaim`.
   USP resmi: garansi mengulang, 10x pertemuan offline, 7x pertemuan online, 7 orang per kelas, grup WhatsApp.
 
+## Komentar, tepuk tangan, dan form download
+
+Semua artikel (lama dan baru) memuat `assets/js/blog-firebase.js`, yang menambahkan:
+- **Tepuk tangan** — maksimal 10x per pengunjung per artikel, total di Firestore `article_claps/{slug}`.
+- **Kolom komentar** di akhir artikel — tanpa login, teks saja, maks. 250 karakter, tanpa link; tersimpan di
+  `comments`. Sembunyikan komentar lewat Firebase Console (`status` → `hidden`).
+- **Form download** di bawah isi artikel bila artikel punya entri di `assets/data/downloads.json`
+  (lihat `assets/files/README.md`). Data nama/email/WhatsApp masuk ke Firestore `leads`
+  (Firebase Console → Firestore → `leads`).
+
 ## Audit artikel lama (tiap 3 bulan)
 
 ```bash

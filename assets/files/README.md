@@ -14,5 +14,9 @@ assets/files/
 - Nama file: huruf kecil, angka, dan `-` saja; awali dengan jenisnya (`cheatsheet-`, `workbook-`, `template-`, `checklist-`).
 - Format: PDF, usahakan < 10 MB (batas GitHub per file 100 MB, tapi file besar memperlambat repo).
 - URL publik: `https://www.dialogika.co/blog/assets/files/<slug>/<nama-file>`
-- Setelah file di-push, daftarkan di Firestore collection `downloads`
-  (`fileUrl` = URL publik di atas, `articleSlugs` = `["<slug>"]`).
+- Cara termudah: `node scripts/import-markdown.js artikel.md --download=cheatsheet.pdf` (atau frontmatter
+  `download: { file, title, description }`) — file disalin ke sini dan penawaran dicatat di
+  `assets/data/downloads.json`, lalu form download (nama, email, WhatsApp) otomatis muncul di artikel.
+- Manual: taruh file di sini, lalu tambahkan entri `"<slug>": { id, title, description, file, type, active }`
+  di `assets/data/downloads.json`. Data pengunduh masuk ke Firestore `leads`.
+- File di repo tetap publik (siapa pun yang tahu URL-nya bisa mengunduh) — form ini "soft gate".

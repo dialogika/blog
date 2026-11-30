@@ -101,20 +101,25 @@ dan hanya bisa menyetel status `draft`/`review`.
 
 ## Cheatsheet / workbook
 
-### `downloads/{downloadId}`
+### Penawaran per artikel — `assets/data/downloads.json` (file di repo, bukan Firestore)
 
-| Field | Tipe | Keterangan |
-|---|---|---|
-| `title` | string | mis. "Cheatsheet Intonasi Presentasi" |
-| `description` | string | |
-| `type` | string | `cheatsheet` \| `workbook` \| `template` \| `ebook` \| `checklist` |
-| `articleSlugs` | array\<string\> | artikel yang menawarkan file ini |
-| `fileUrl` | string | `https://www.dialogika.co/blog/assets/files/<slug-artikel>/<nama-file>.pdf` (file di repo) |
-| `coverImage` | string | (opsional) |
-| `active` | bool | hanya yang `true` terlihat publik |
-| `createdAt`, `updatedAt` | timestamp | |
+```json
+{
+  "<slug-artikel>": {
+    "id": "<slug-artikel>-cheatsheet-xxx",
+    "title": "Cheatsheet 3 Lapis Kalimat Penyelamat",
+    "description": "Satu halaman, siap dicetak.",
+    "file": "assets/files/<slug-artikel>/cheatsheet-xxx.pdf",
+    "type": "PDF",
+    "active": true
+  }
+}
+```
 
-Query di halaman artikel: `where("articleSlugs", "array-contains", slug).where("active", "==", true)`.
+Diisi otomatis oleh `scripts/import-markdown.js --download=<file>` (atau frontmatter `download:`).
+Kalau artikel punya entri di sini, `assets/js/blog-firebase.js` menampilkan form download
+(nama, email, WhatsApp, centang persetujuan) tepat di bawah isi artikel.
+Koleksi Firestore `downloads` belum dipakai (disiapkan untuk admin di masa depan).
 
 ### `leads/{auto-id}`
 
@@ -123,10 +128,10 @@ Query di halaman artikel: `where("articleSlugs", "array-contains", slug).where("
 | `name` | string | 2–100 karakter |
 | `email` | string | format email |
 | `whatsapp` | string | angka saja, boleh diawali `+`, 9–15 digit (normalisasi ke `+62…` di frontend) |
-| `downloadId` | string | harus ada di `downloads` |
+| `downloadId` | string | `id` dari `assets/data/downloads.json` (huruf kecil, angka, `-`) |
 | `articleSlug` | string | artikel asal |
 | `consent` | bool | wajib `true` (centang persetujuan dihubungi) |
-| `source` | map | (opsional) `{ utm_source, utm_medium, utm_campaign, referrer }` |
+| `source` | map | (opsional) `{ page, referrer }` |
 | `uid` | string | (opsional) kalau pengunduh sedang login |
 | `createdAt` | timestamp | wajib `serverTimestamp()` |
 
@@ -141,15 +146,22 @@ Satu orang yang mengunduh 3 file = 3 dokumen lead.
 
 | Field | Tipe | Keterangan |
 |---|---|---|
+**Tanpa login (yang dipakai sekarang):** hanya field `articleSlug`, `authorName` (2–50 karakter),
+`body`, `status` (`published`), `createdAt` (`serverTimestamp()`). Rules menolak link (`http://`, `https://`,
+`www.`) dan tanda `<` `>` di nama maupun isi. Pembatasan 1 komentar/60 detik dilakukan di browser.
+
+| Field | Tipe | Keterangan |
+|---|---|---|
 | `articleSlug` | string | |
-| `uid` | string | harus = user yang login |
-| `authorName`, `authorPhoto` | string | disalin dari profil saat menulis |
-| `body` | string | 1–2000 karakter, tampilkan sebagai teks (jangan `innerHTML`) |
+| `uid` | string | (hanya komentar user login) harus = user yang login |
+| `authorName`, `authorPhoto` | string | nama penulis komentar |
+| `body` | string | 1–**250** karakter, teks saja, tampilkan dengan `textContent` (jangan `innerHTML`) |
 | `parentId` | string \| null | `null` = komentar utama; isi ID komentar untuk balasan |
 | `status` | string | dibuat `published`; staff bisa ubah ke `hidden` |
 | `createdAt`, `updatedAt` | timestamp | |
 
-Query: `where("articleSlug", "==", slug).where("status", "==", "published").orderBy("createdAt")`.
+Query: `where("articleSlug", "==", slug).where("status", "==", "published").orderBy("createdAt", "desc")`.
+**Moderasi:** Firebase Console → Firestore → `comments` → ubah `status` jadi `hidden` (atau hapus dokumennya).
 Pemilik bisa mengedit `body` dan menghapus komentarnya; staff bisa menyembunyikan/menghapus.
 
 ## Statistik — `article_stats/{slug}`

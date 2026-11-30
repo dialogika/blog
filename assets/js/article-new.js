@@ -87,8 +87,8 @@
       clapBtnSelector: ".clap-btn",
       clapCountSelector: ".clap-count",
       activeClass: "text-primary",
-      maxClaps: 1,
-      toggleMode: true,
+      maxClaps: 10,
+      toggleMode: false,
       newsletterFormSelector: "#newsletter-form",
       onToast: showToast,
     });

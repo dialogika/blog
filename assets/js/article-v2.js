@@ -379,7 +379,7 @@
       clapBtnSelector: "[data-clap]",
       clapCountSelector: "[data-clap-count]",
       activeClass: "text-brand",
-      maxClaps: 50,
+      maxClaps: 10,
       toggleMode: false,
       newsletterFormSelector: "[data-newsletter-form]",
     });
