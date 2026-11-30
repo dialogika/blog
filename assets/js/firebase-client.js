@@ -125,7 +125,7 @@
       authorId: data.authorId || "",
       status: data.status || "published",
       html: data.html || "",
-      url: "/blog/" + slug + ".html",
+      url: "https://www.dialogika.co/blog/" + slug,
       createdAt: toMillis(data.createdAt),
       updatedAt: toMillis(data.updatedAt),
     };

@@ -10,7 +10,7 @@
 
   BlogGenerator.Config = {
     /* Base URL used for canonical links and JSON-LD */
-    baseUrl: "https://dialogika.co/blog/",
+    baseUrl: "https://www.dialogika.co/blog/",
 
     /* Badge types available in the editor toolbar */
     badges: ["Kritis", "Waspada"],
@@ -23,12 +23,12 @@
       "Communication",
     ],
 
-    /* Category → category page URL (relative from blog/ folder) */
+    /* Category → category page URL (relatif dari halaman artikel di root repo) */
     categoryUrls: {
-      "Public Speaking": "../public-speaking/index.html",
-      "Self Development": "../self-development/index.html",
-      "Mental Health": "../mental-health/index.html",
-      "Communication": "../communication/index.html",
+      "Public Speaking": "public-speaking/",
+      "Self Development": "self-development/",
+      "Mental Health": "mental-health/",
+      "Communication": "communication/",
     },
 
     /* Social media links used in the generated template (static) */
@@ -41,11 +41,19 @@
       whatsapp: "https://wa.me/+6285162992597",
     },
 
-    /* Prefix URL artikel di assets/data/articles.json (Firebase Hosting: root /blog/) */
-    articleUrlPrefix: "/blog/",
+    /* URL artikel di assets/data/articles.json → https://www.dialogika.co/blog/<slug> */
+    articleUrlPrefix: "https://www.dialogika.co/blog/",
 
     /* Lokasi articles.json (relatif dari admin/index.html) */
     articlesJsonPath: "../assets/data/articles.json",
+
+    /* Lokasi file di repo GitHub (gambar, cheatsheet, foto profil).
+       URL publik = assetsBaseUrl + path. Dipakai URL lengkap supaya sama
+       di semua halaman (beranda, kategori, artikel) dan valid untuk og:image. */
+    assetsBaseUrl: "https://www.dialogika.co/blog/",
+    picturesDir: "assets/pictures/",
+    filesDir: "assets/files/",
+    authorPhotosDir: "assets/images/author/",
 
     /* Template path (relative to admin/index.html) */
     templatePath: "template/blog-template.html",

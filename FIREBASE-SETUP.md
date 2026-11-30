@@ -1,21 +1,21 @@
 # Setup Firebase — Blog Dialogika
 
-Dokumen ini menjelaskan cara memindahkan artikel blog ke Firebase project **dialogika-co**,
+Dokumen ini menjelaskan cara memindahkan artikel blog ke Firebase project **dialogika-blog**,
 menyimpan data penulis di database, dan publish artikel langsung dari halaman admin.
 
 ## Arsitektur singkat
 
 | Bagian | Teknologi | Fungsi |
 | --- | --- | --- |
-| `admin/index.html` | Firebase Auth + Firestore + Storage | Login, tulis artikel, upload gambar, publish langsung |
+| `admin/index.html` | Firebase Auth + Firestore | Login, tulis artikel, publish langsung (gambar disimpan di repo) |
 | `admin/authors.html` | Firestore | CRUD data penulis |
 | `admin/articles.html` | Firestore | Lihat, ubah status, hapus artikel |
-| `blog/article.html` | Firestore | Menampilkan artikel baru dari database |
+| `article.html` | Firestore | Menampilkan artikel yang hanya ada di database (cadangan) |
 | `assets/js/articles-source.js` | Firestore + fallback JSON | Sumber data untuk homepage, kategori, dan halaman blog |
 | `assets/data/articles.json` | File statis | Tetap dipakai sebagai fallback kalau Firebase mati/belum diisi |
 
-URL artikel baru tetap rapi: `/blog/nama-artikel.html`.
-Firebase Hosting mengarahkan URL itu ke `blog/article.html`, lalu halaman tersebut
+URL artikel: `www.dialogika.co/blog/<slug>` (file `<slug>.html` di root repo).
+Di Firebase Hosting, slug yang tidak punya file statis diarahkan ke `article.html`, lalu halaman tersebut
 mengambil artikel dari Firestore berdasarkan nama file. Artikel statis lama tetap
 dilayani sebagai file biasa (file statis selalu menang atas rewrite).
 
@@ -23,7 +23,7 @@ dilayani sebagai file biasa (file statis selalu menang atas rewrite).
 
 ## 1. Aktifkan layanan di Firebase Console
 
-Buka <https://console.firebase.google.com> → pilih / buat project **dialogika-co**.
+Buka <https://console.firebase.google.com> → pilih / buat project **dialogika-blog**.
 
 1. **Authentication**
    - Get started → Sign-in method → aktifkan **Email/Password**.
@@ -34,9 +34,9 @@ Buka <https://console.firebase.google.com> → pilih / buat project **dialogika-
    - Create database → pilih **Production mode** → pilih region (mis. `asia-southeast2`).
    - Rules tidak perlu diisi manual, nanti di-deploy dari `firestore.rules`.
 
-3. **Storage**
-   - Get started → pilih region yang sama.
-   - Rules di-deploy dari `storage.rules`.
+3. **Storage — tidak dipakai.**
+   Gambar, cheatsheet/workbook, dan foto profil disimpan di repo GitHub
+   (`assets/pictures/`, `assets/files/`, `assets/images/author/`). Lihat `FIRESTORE-SCHEMA.md`.
 
 ---
 
@@ -50,9 +50,9 @@ Tempel ke `assets/js/firebase-config.js`:
 ```js
 window.DIALOGIKA_FIREBASE_CONFIG = {
   apiKey: "...",
-  authDomain: "dialogika-co.firebaseapp.com",
-  projectId: "dialogika-co",
-  storageBucket: "dialogika-co.appspot.com",
+  authDomain: "dialogika-blog.firebaseapp.com",
+  projectId: "dialogika-blog",
+  storageBucket: "dialogika-blog.firebasestorage.app",
   messagingSenderId: "...",
   appId: "...",
 };
@@ -94,8 +94,8 @@ npm run deploy
 ```
 
 Setelah deploy, buka:
-- Website: `https://dialogika-co.web.app/`
-- Admin: `https://dialogika-co.web.app/admin/index.html`
+- Website: `https://dialogika-blog.web.app/`
+- Admin: `https://dialogika-blog.web.app/admin/index.html`
 
 ---
 
@@ -138,7 +138,7 @@ node scripts/import-to-firestore.js --only=cara-mengatur-intonasi-saat-presentas
    Data tersimpan di koleksi `authors`.
 2. Buka `admin/index.html` → login.
 3. Isi metadata, pilih **Author** dari dropdown (otomatis dari database).
-4. Upload thumbnail lewat input file (masuk ke Firebase Storage) atau isi URL manual.
+4. Pilih thumbnail lewat input file → URL `assets/pictures/<slug>/...` terisi otomatis; taruh file di folder itu lalu commit & push. Atau isi URL manual.
 5. Tulis artikel di editor → **Generate HTML**.
 6. Pilih **Langsung Publish** atau **Simpan sebagai Draft** → **Publish ke Firebase**.
 7. Artikel langsung bisa dibuka di `/blog/{slug}.html`.
@@ -199,11 +199,11 @@ Tombol **Download HTML** tetap ada. Pakai kalau ingin menyimpan versi statis
 
 ## 7. Catatan SEO
 
-Artikel dari Firestore dirender di browser oleh `blog/article.html`. Google bisa
+Artikel dari Firestore dirender di browser oleh `article.html`. Google bisa
 menjalankan JavaScript, tapi hasil terbaik tetap dari HTML statis.
 
 Kalau SEO prioritas:
-- Setelah publish, klik **Download HTML** lalu simpan file ke folder `blog/`
+- Setelah publish, klik **Download HTML** lalu simpan file di root repo sebagai `<slug>.html`
   dengan nama `{slug}.html`, kemudian deploy ulang. File statis akan otomatis
   menggantikan versi dinamis untuk URL tersebut.
 - Ke depannya bisa ditambah Cloud Function untuk prerender/commit otomatis.
@@ -219,16 +219,16 @@ Kalau SEO prioritas:
 | `auth/invalid-credential` | Email/password salah atau provider Email/Password belum aktif |
 | Artikel baru 404 | Hosting belum di-deploy ulang setelah `firebase.json` berubah |
 | Semua halaman jatuh ke artikel statis | `firebase-config.js` masih placeholder atau Firestore kosong/gagal dibaca |
-| Upload gambar gagal | Storage belum diaktifkan atau Storage Rules belum di-deploy |
+| Gambar tidak tampil | File belum di-push ke `assets/pictures/<slug>/`, nama file beda huruf besar/kecil, atau GitHub Pages belum selesai deploy |
 
 ---
 
 ## 9. File yang perlu di-commit
 
 - `firebase.json`, `.firebaserc`
-- `firestore.rules`, `storage.rules`, `firestore.indexes.json`
+- `firestore.rules`, `firestore.indexes.json`
 - `assets/js/firebase-config.js`, `firebase-client.js`, `articles-source.js`
 - `admin/js/admin-publish.js`, `admin/authors.html`, `admin/articles.html`
-- `blog/article.html`, `scripts/import-to-firestore.js`, `package.json`
+- `article.html`, `scripts/import-to-firestore.js`, `package.json`
 
 **Jangan commit:** `scripts/serviceAccountKey.json`, `node_modules/`.

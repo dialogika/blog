@@ -9,6 +9,13 @@
  * Tidak melakukan git commit. Sebelum menulis, snapshot articles.json disimpan di
  * .migration-undo/ dan daftar file baru dicatat untuk dibalik lewat scripts/undo-migrasi.ps1.
  */
+
+// Script lama untuk struktur blog/<slug>.html. Artikel sekarang ada di root repo
+// (URL www.dialogika.co/blog/<slug>), jadi script ini bisa merusak file pengalih di blog/.
+if (!process.argv.includes("--legacy")) {
+  console.error("Script ini untuk struktur lama (blog/<slug>.html) dan dinonaktifkan. Pakai --legacy kalau benar-benar perlu.");
+  process.exit(1);
+}
 const fs = require('fs');
 const path = require('path');
 

@@ -17,6 +17,13 @@
  *
  * Artikel yang sudah memakai tampilan baru otomatis dilewati.
  */
+
+// Script lama untuk struktur blog/<slug>.html. Artikel sekarang ada di root repo
+// (URL www.dialogika.co/blog/<slug>), jadi script ini bisa merusak file pengalih di blog/.
+if (!process.argv.includes("--legacy")) {
+  console.error("Script ini untuk struktur lama (blog/<slug>.html) dan dinonaktifkan. Pakai --legacy kalau benar-benar perlu.");
+  process.exit(1);
+}
 const fs = require("fs");
 const path = require("path");
 

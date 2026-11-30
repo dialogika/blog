@@ -26,22 +26,22 @@ class Header extends HTMLElement {
     <header id="header" class="fixed-top">
       <div class="container d-flex align-items-center">
 
-        <a href="../index.html" class="logo me-auto"><img src="../assets/img/logo.webp" alt="" class="img-fluid"></a>
+        <a href="https://www.dialogika.co/" class="logo me-auto"><img src="https://www.dialogika.co/blog/assets/img/logo.webp" alt="" class="img-fluid"></a>
 
         <nav id="navbar" class="navbar order-last order-lg-0">
           <ul class="navbar-desktop-list">
-            <li><a class="nav-link scrollto active" href="../index.html">Home</a></li>
+            <li><a class="nav-link scrollto active" href="https://www.dialogika.co/">Home</a></li>
             <li class="dropdown"><a href="https://www.dialogika.co/program/index.html"><span>Program</span> <i class="bi bi-chevron-down"></i></a>
               <ul>
                 <li class="dropdown"><a href="#"><span>Online</span> <i class="bi bi-chevron-right"></i></a>
                   <ul>
-                    <li><a href="../program/basic-play.html">Basic Play </a></li>
-                    <li><a href="../program/basic-class.html">Basic Class <span class="badge rounded-pill text-bg-success">Best Buy</span></a></li>
-                    <!-- <li><a href="../program/basic-private.html">Basic Private</a></li> -->
+                    <li><a href="https://www.dialogika.co/program/basic-play.html">Basic Play </a></li>
+                    <li><a href="https://www.dialogika.co/program/basic-class.html">Basic Class <span class="badge rounded-pill text-bg-success">Best Buy</span></a></li>
+                    <!-- <li><a href="https://www.dialogika.co/program/basic-private.html">Basic Private</a></li> -->
                     <li><hr/></li>
-                    <li><a href="../program/kids-play.html">Kids Play</a></li>
-                    <li><a href="../program/kids-class.html">Kids Class<span class="badge rounded-pill text-bg-success">Best Buy</span></a></li>
-                    <!-- <li><a href="../program/kids-private.html">Kids Private</a></li> -->
+                    <li><a href="https://www.dialogika.co/program/kids-play.html">Kids Play</a></li>
+                    <li><a href="https://www.dialogika.co/program/kids-class.html">Kids Class<span class="badge rounded-pill text-bg-success">Best Buy</span></a></li>
+                    <!-- <li><a href="https://www.dialogika.co/program/kids-private.html">Kids Private</a></li> -->
                   </ul>
                 </li>
                 <li class="dropdown"><a href="#"><span>Offline</span> <i class="bi bi-chevron-right"></i></a>
@@ -105,11 +105,11 @@ class Header extends HTMLElement {
           <li><a class="nav-link scrollto" href="https://www.dialogika.co/intern/resume/">Resume</a></li>
             <li class="dropdown" style="color: #0b2b6a"><a disabled><span>More</span> <i class="bi bi-chevron-down"></i></a>
               <ul>
-                <li><a href="../event/">Event</a></li>
-                <li><a href="../about">About Us</a></li>
-                <li><a href="../shop">Shop</a></li>
-                <li><a href="../blog">Blog</a></li>
-                <li><a href="../service/">Service</a></li>
+                <li><a href="https://www.dialogika.co/event/">Event</a></li>
+                <li><a href="https://www.dialogika.co/about">About Us</a></li>
+                <li><a href="https://www.dialogika.co/shop">Shop</a></li>
+                <li><a href="https://www.dialogika.co/blog/">Blog</a></li>
+                <li><a href="https://www.dialogika.co/service/">Service</a></li>
               </ul>
             </li>
             
@@ -127,13 +127,13 @@ class Header extends HTMLElement {
         <div class="container-fluid">
           <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
             <div class="offcanvas-header">
-              <a href="https://www.dialogika.co/index.html">
-                <img src="../assets/img/logo.webp" class="offcanvas-title" id="offcanvasNavbarLabel"/>
+              <a href="https://www.dialogika.co/">
+                <img src="https://www.dialogika.co/blog/assets/img/logo.webp" class="offcanvas-title" id="offcanvasNavbarLabel"/>
               </a>
               <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
             </div>
             <div class="offcanvas-body">
-              <a href="https://www.dialogika.co/index.html"><div class="card"><div class="card-body">Home</div></div></a>
+              <a href="https://www.dialogika.co/"><div class="card"><div class="card-body">Home</div></div></a>
 
               <!-- Program (match desktop) -->
               <div class="card">
@@ -151,8 +151,8 @@ class Header extends HTMLElement {
                         <i class='bx bxs-chevron-down bx-tada'></i>
                       </div>
                       <div class="collapse" id="program-online">
-                        <a href="../program/basic-play.html"><div class="card card-body">Basic Play</div></a>
-                        <a href="../program/basic-class.html">
+                        <a href="https://www.dialogika.co/program/basic-play.html"><div class="card card-body">Basic Play</div></a>
+                        <a href="https://www.dialogika.co/program/basic-class.html">
                           <div class="card card-body">
                             <div class="d-flex justify-content-between">
                               <span>Basic Class</span>
@@ -161,8 +161,8 @@ class Header extends HTMLElement {
                           </div>
                         </a>
                         <li style="list-style:none"><hr/></li>
-                        <a href="../program/kids-play.html"><div class="card card-body">Kids Play</div></a>
-                        <a href="../program/kids-class.html">
+                        <a href="https://www.dialogika.co/program/kids-play.html"><div class="card card-body">Kids Play</div></a>
+                        <a href="https://www.dialogika.co/program/kids-class.html">
                           <div class="card card-body">
                             <div class="d-flex justify-content-between">
                               <span>Kids Class</span>
@@ -288,11 +288,11 @@ class Header extends HTMLElement {
                   </div>
                 </a>
                 <div class="collapse" id="more-collapse">
-                  <a href="../event/"><div class="card card-body">Event</div></a>
-                  <a href="../about"><div class="card card-body">About Us</div></a>
-                  <a href="../shop"><div class="card card-body">Shop</div></a>
-                  <a href="../blog"><div class="card card-body">Blog</div></a>
-                  <a href="../service/"><div class="card card-body">Service</div></a>
+                  <a href="https://www.dialogika.co/event/"><div class="card card-body">Event</div></a>
+                  <a href="https://www.dialogika.co/about"><div class="card card-body">About Us</div></a>
+                  <a href="https://www.dialogika.co/shop"><div class="card card-body">Shop</div></a>
+                  <a href="https://www.dialogika.co/blog/"><div class="card card-body">Blog</div></a>
+                  <a href="https://www.dialogika.co/service/"><div class="card card-body">Service</div></a>
                 </div>
               </div>
             </div>
@@ -322,7 +322,7 @@ class Footer extends HTMLElement {
         <div class="row justify-content-between">
 
           <div class="col-lg-3 col-md-6 footer-contact">
-            <h3><img src="../assets/img/white-logo.webp" class="footer-logo" alt="Kelas Public Speaking Jogja" /></h3>
+            <h3><img src="https://www.dialogika.co/blog/assets/img/white-logo.webp" class="footer-logo" alt="Kelas Public Speaking Jogja" /></h3>
             <p>
               Wadah pengembangan diri membangun aura positif sekaligus meningkatkan kualitas skill, karir hingga level
               kehidupan Anda.
@@ -366,19 +366,19 @@ class Footer extends HTMLElement {
               </a>
               <ul class="accordion-collapse collapse show" id="footer-best-program" data-bs-parent=".footer-links">
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/basic-plus.html">
+                  <a href="https://www.dialogika.co/program/basic-plus.html">
                     Basic Plus
                     <span class="badge rounded-pill text-bg-info">Best Selling</span>
                   </a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/kids-plus.html">Kids Plus</a>
+                  <a href="https://www.dialogika.co/program/kids-plus.html">Kids Plus</a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/basic-private.html">Basic Private</a>
+                  <a href="https://www.dialogika.co/program/basic-private.html">Basic Private</a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/kids-private.html">Kids Private</a>
+                  <a href="https://www.dialogika.co/program/kids-private.html">Kids Private</a>
                 </li>
               </ul>
             </div><br>
@@ -389,16 +389,16 @@ class Footer extends HTMLElement {
               </a>
               <ul class="accordion-collapse collapse show" id="footer-corporate-program">
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/index-jogja.html">
+                  <a href="https://www.dialogika.co/program/index-jogja.html">
                     Yogyakarta
                     <span class="badge rounded-pill text-bg-info">Best Selling</span>
                   </a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../corporate/index.html">Corporate</a>
+                  <a href="https://www.dialogika.co/corporate/index.html">Corporate</a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/index-tangsel.html">
+                  <a href="https://www.dialogika.co/program/index-tangsel.html">
                     Bintaro
                     <span class="badge rounded-pill text-bg-warning">Private Only</span>
                   </a>
@@ -415,10 +415,10 @@ class Footer extends HTMLElement {
               </a>
               <ul class="accordion-collapse collapse show" id="footer-private-program" data-bs-parent=".footer-links">
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/kids-plus.html">Online Class</a>
+                  <a href="https://www.dialogika.co/program/kids-plus.html">Online Class</a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../program/first-kids.html">Offline Class</a>
+                  <a href="https://www.dialogika.co/program/first-kids.html">Offline Class</a>
                 </li>
               </ul>
             </div><br>
@@ -430,10 +430,10 @@ class Footer extends HTMLElement {
               </a>
               <ul class="accordion-collapse collapse show" id="footer-career-info" data-bs-parent=".footer-links">
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../mentor/">Mentor</a>
+                  <a href="https://www.dialogika.co/mentor/">Mentor</a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../intern/index.html">Internship</a>
+                  <a href="https://www.dialogika.co/intern/index.html">Internship</a>
                 </li>
               </ul>
               <br>
@@ -445,10 +445,10 @@ class Footer extends HTMLElement {
               </a>
               <ul class="accordion-collapse collapse show" id="footer-useful-link" data-bs-parent=".footer-links">
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../blog/index.html">Blog Dialogika</a>
+                  <a href="https://www.dialogika.co/blog/">Blog Dialogika</a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../mentor/index.html">Mentor Dialogika</a>
+                  <a href="https://www.dialogika.co/mentor/index.html">Mentor Dialogika</a>
                 </li>
               </ul>
             </div>
@@ -474,7 +474,7 @@ class Footer extends HTMLElement {
                   <a href="https://www.dialogika.co/policy/">Privacy Policy</a>
                 </li>
                 <li><i class="bi bi-chevron-right"></i>
-                  <a href="../about/terms.html">Terms & Agreements</a>
+                  <a href="https://www.dialogika.co/about/terms.html">Terms & Agreements</a>
                 </li>
               </ul><br/>
             </div>
@@ -483,7 +483,7 @@ class Footer extends HTMLElement {
                 <h4>Instagram Post <i class='bi bi-chevron-down d-md-none'></i></h4>
                 <ul>
                   <li class="clearfix">
-                    <img src="../assets/img/ig/1.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
+                    <img src="https://www.dialogika.co/blog/assets/img/ig/1.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
                     <div class="post float-left">
                       <a target="__blank" href="https://www.instagram.com/p/Claa6CPISTB/">Gambaran kelas praktek public speaking secara offline</a>
                       <div class="date"><i class="bi bi-calendar" aria-hidden="true"></i> Nov 26, 2022</div>
@@ -491,7 +491,7 @@ class Footer extends HTMLElement {
                   </li>
                   <hr/>
                   <li class="clearfix">
-                    <img src="../assets/img/ig/2.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
+                    <img src="https://www.dialogika.co/blog/assets/img/ig/2.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
                     <div class="post float-left">
                       <a target="__blank" href="https://www.instagram.com/p/CyXfjtkrJe7/">Tips-tips agar di notice dosen didalam kelas dan latihan membangun persona.</a>
                       <div class="date"><i class="bi bi-calendar" aria-hidden="true"></i> Oct 14, 2023</div>
@@ -499,7 +499,7 @@ class Footer extends HTMLElement {
                   </li>
                   <hr/>
                   <li class="clearfix">
-                    <img src="../assets/img/ig/3.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
+                    <img src="https://www.dialogika.co/blog/assets/img/ig/3.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
                     <div class="post float-left">
                       <a target="__blank" href="https://www.instagram.com/p/CzAf73qr2mj/">5 tips jitu atasi otak yang ngeblank saat berbicara di depan umum</a>
                       <div class="date"><i class="bi bi-calendar" aria-hidden="true"></i> Oct 30, 2023</div>
@@ -507,7 +507,7 @@ class Footer extends HTMLElement {
                   </li>
                   <hr/>
                   <li class="clearfix">
-                    <img src="../assets/img/ig/4.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
+                    <img src="https://www.dialogika.co/blog/assets/img/ig/4.jpg" alt="" class="rounded ig-post float-left" style="margin-right: 10px;width: 70px;height: 70px; border-radius: 10px;">
                     <div class="post float-left">
                       <a target="__blank" href="blog-details.html">5 trik untuk para newbie agar viral di depan umum. (Cocok untuk konten creator)</a>
                       <div class="date"><i class="bi bi-calendar" aria-hidden="true"></i> Nov 2, 2023</div>
@@ -529,15 +529,15 @@ class Footer extends HTMLElement {
             <br><br>
             <h4 class="d-flex justify-content-between">Payment Method<i class='bi bi-chevron-down d-md-none'></i></h4>
             <p><i class="bi bi-chevron-down"></i> Bank Transfer</p>
-            <img src="../assets/img/bank.webp" style="width:100%;"/>
+            <img src="https://www.dialogika.co/blog/assets/img/bank.webp" style="width:100%;"/>
             <br><br>
             <p><i class="bi bi-chevron-down"></i> E-Wallet</p>
-            <img src="../assets/img/wallet.webp" style="width:100%;"/>
+            <img src="https://www.dialogika.co/blog/assets/img/wallet.webp" style="width:100%;"/>
 
             <ul class="list-group border-warning" style="background: transparent;">
               <li class="list-group-item">
                 <b>Telah Terdaftar Oleh</b><br>
-                <img src="../assets/img/ham.webp" class="" /><br>
+                <img src="https://www.dialogika.co/blog/assets/img/ham.webp" class="" /><br>
                 <strong>Nomor:</strong> AHU-0118640.AH.01.11.TAHUN 2022<br>
                 <strong>Registrasi: </strong>4022062334106037<br />
               </li>
@@ -579,7 +579,7 @@ customElements.define("main-header", Header);
   "use strict";
 
   var script = document.currentScript;
-  var archiveUrl = script ? new URL("../../blog/index.html", script.src).href : "";
+  var archiveUrl = script ? new URL("../../artikel/", script.src).href : "";
 
   function isArchivePage() {
     return (

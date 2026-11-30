@@ -78,7 +78,10 @@
     if (!modal || !iframe) return;
 
     /* Write HTML into iframe via srcdoc */
-    iframe.srcdoc = html;
+    /* Artikel disimpan di root repo (path "assets/..."), sedangkan admin ada
+       di admin/ — <base> membuat path relatif di preview menunjuk ke root. */
+    var baseHref = new URL("../", window.location.href).href;
+    iframe.srcdoc = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + baseHref + '" />');
 
     /* Show modal */
     var bsModal = new bootstrap.Modal(modal);
