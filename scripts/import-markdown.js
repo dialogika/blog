@@ -103,6 +103,9 @@ function toDate(v) {
   const s = String(v || "").trim();
   let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, mei: 5, jun: 6, jul: 7, aug: 8, agu: 8, sep: 9, oct: 10, okt: 10, nov: 11, dec: 12, des: 12 };
+  m = s.match(/^(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})$/); // "3 Sep 2024" (format articles.json)
+  if (m && MON[m[2].toLowerCase()]) return `${m[3]}-${String(MON[m[2].toLowerCase()]).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
   return "";
 }
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => String(x).trim()).filter(Boolean);
@@ -212,7 +215,7 @@ if (!category) {
 if (!SITE_CATEGORIES.includes(category)) fail(`kategori tidak dikenal: "${category}". Pakai --kategori= salah satu: ${SITE_CATEGORIES.join(", ")}`);
 
 const today = new Date().toISOString().slice(0, 10);
-const date = oldEntry ? oldEntry.date // tanggal terbit asli tetap
+const date = oldEntry ? toDate(oldEntry.date) || fail(`tanggal artikel lama tidak terbaca: ${oldEntry.date}`) // tanggal terbit asli tetap
   : toDate(opt("tanggal") || fm.date || fm.published || fm.publishedAt || fm.engine_run) || today;
 const modifiedDate = oldEntry ? today : "";
 if (oldEntry) warnings.push(`Mode upgrade: menimpa ${SITE}${slug} (terbit ${oldEntry.date}, diperbarui ${today}). URL lama tetap.`);

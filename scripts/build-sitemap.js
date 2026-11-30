@@ -26,8 +26,9 @@ function xmlEscape(s) {
 }
 
 function isoDate(value) {
-  const d = new Date(value);
-  return isNaN(d) ? "" : d.toISOString().slice(0, 10);
+  const d = new Date(value); // "3 Sep 2024" → tengah malam waktu lokal; pakai tanggal lokal, bukan UTC
+  if (isNaN(d)) return "";
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
 function buildSitemap() {
