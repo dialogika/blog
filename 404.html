@@ -43,11 +43,20 @@
       fetch(BASE + "assets/data/articles.json", { cache: "no-cache" })
         .then(function (r) { return r.ok ? r.json() : []; })
         .then(function (list) {
-          var hit = (list || []).filter(function (a) {
-            var s = String(a && a.slug || "").toLowerCase().replace(/-{2,}/g, "-");
-            return s === slug;
-          })[0];
-          if (hit) location.replace(BASE + hit.slug + location.search + location.hash);
+          /* Cocokkan: persis → sama setelah dirapikan → awalan unik → mengandung (unik). */
+          var norm = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); };
+          var idx = (list || []).filter(function (a) { return a && a.slug; }).map(function (a) { return [a.slug, norm(a.slug)]; });
+          var tests = [
+            function (n) { return n === slug; },
+            function (n) { return n.indexOf(slug + "-") === 0 || slug.indexOf(n + "-") === 0; },
+            function (n) { return slug.length >= 15 && n.indexOf(slug) !== -1; }
+          ];
+          var hit = null;
+          for (var i = 0; i < tests.length && !hit; i++) {
+            var c = idx.filter(function (x) { return tests[i](x[1]); });
+            if (c.length === 1) hit = c[0][0];
+          }
+          if (hit) location.replace(BASE + hit + location.search + location.hash);
           else window.__showNotFound && window.__showNotFound();
         })
         .catch(function () { window.__showNotFound && window.__showNotFound(); });

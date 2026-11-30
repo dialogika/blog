@@ -1,9 +1,11 @@
 /**
  * Dialogika — Sumber Data Artikel
  * ================================
- * Satu pintu untuk semua halaman listing:
- *   - Kalau Firebase sudah dikonfigurasi  → ambil dari Firestore.
- *   - Kalau belum / gagal                → fallback ke articles.json statis.
+ * Satu pintu untuk semua halaman listing (beranda, arsip, kategori, artikel terkait):
+ *   - Utama  : articles.json statis (ringan, di-cache, tidak memakai kuota Firestore).
+ *   - Cadangan: Firestore, hanya kalau articles.json gagal dimuat / kosong.
+ * Jangan balik urutannya: koleksi `articles` menyimpan HTML lengkap tiap artikel,
+ * jadi memuat semuanya di setiap kunjungan = puluhan MB + ratusan read Firestore.
  *
  * Pemakaian:
  *   ArticlesSource.load("assets/data/articles.json").then(function (articles) { ... });
@@ -39,31 +41,24 @@
   }
 
   function loadStatic(fallbackUrl) {
-    return fetchJson(fallbackUrl)
-      .then(normalizeUrls)
-      .catch(function () { return []; });
+    return fetchJson(fallbackUrl).then(normalizeUrls);
+  }
+
+  function loadFirestore(options) {
+    var hasFirebase = window.BlogDB && typeof window.BlogDB.loadArticles === "function";
+    if (!hasFirebase || !window.BlogDB.isConfigured()) return Promise.resolve([]);
+    return window.BlogDB.loadArticles(options).then(normalizeUrls).catch(function () { return []; });
   }
 
   var ArticlesSource = {
     load: function (fallbackUrl, options) {
       options = options || {};
-      var hasFirebase =
-        window.BlogDB && typeof window.BlogDB.loadArticles === "function";
-
-      if (!hasFirebase || !window.BlogDB.isConfigured()) {
-        return loadStatic(fallbackUrl);
-      }
-
-      return window.BlogDB.loadArticles(options)
+      return loadStatic(fallbackUrl)
         .then(function (articles) {
-          /* Kalau Firestore masih kosong, tetap tampilkan artikel statis. */
-          if (!articles || !articles.length) {
-            return loadStatic(fallbackUrl);
-          }
-          return normalizeUrls(articles);
+          return articles && articles.length ? articles : loadFirestore(options);
         })
         .catch(function () {
-          return loadStatic(fallbackUrl);
+          return loadFirestore(options);
         });
     },
   };
