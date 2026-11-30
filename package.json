@@ -12,7 +12,8 @@
     "create:author": "node scripts/create-author-account.js",
     "deploy": "firebase deploy --only firestore",
     "deploy:rules": "firebase deploy --only firestore",
-    "serve": "firebase emulators:start --only hosting"
+    "serve": "firebase emulators:start --only hosting",
+    "audit:artikel": "node scripts/audit-artikel-lama.js"
   },
   "devDependencies": {
     "firebase-admin": "^12.7.0",

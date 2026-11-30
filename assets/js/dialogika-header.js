@@ -372,3 +372,54 @@
     );
   }
 })();
+
+/* =====================================================================
+   Link WhatsApp konsultasi → pesan otomatis berisi judul halaman
+   ---------------------------------------------------------------------
+   Semua link ke nomor resmi Dialogika (wa.me/6285162992597,
+   wa.me/+62…, api.whatsapp.com/send?phone=…) di halaman blog diubah jadi
+   wa.me/6285162992597?text=<pesan>, termasuk link di komponen yang
+   dirender belakangan (header, footer, kartu promo).
+   Artikel baru dari generator sudah membawa pesan ini di HTML-nya.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var NUMBER = "6285162992597";
+  var OFFICIAL = /^https?:\/\/(wa\.me\/\+?6285162992597|api\.whatsapp\.com\/send\?phone=\+?6285162992597)(?=$|[/?&#])/i;
+
+  function pageTitle() {
+    var h1 = document.querySelector("article h1, main h1, h1");
+    var t = (h1 && h1.textContent) || document.title || "";
+    return t.replace(/\s*[|–-]\s*(Blog\s+)?Dialogika\s*$/i, "").replace(/\s+/g, " ").trim();
+  }
+
+  function waHref() {
+    var title = pageTitle();
+    var msg = "haloo kak aku penasaran dengan program kelas di Dialogika\n- dari halaman blog dialogika" + (title ? " " + title : "");
+    return "https://wa.me/" + NUMBER + "?text=" + encodeURIComponent(msg);
+  }
+
+  function apply(root) {
+    var href = null;
+    (root || document).querySelectorAll('a[href*="whatsapp.com/send"], a[href*="wa.me/"]').forEach(function (a) {
+      if (a.dataset.waDone || !OFFICIAL.test(a.getAttribute("href") || "")) return;
+      a.setAttribute("href", href || (href = waHref()));
+      a.dataset.waDone = "1";
+    });
+  }
+
+  function start() {
+    apply(document);
+    if (!window.MutationObserver) return;
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () { pending = false; apply(document); }, 50);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

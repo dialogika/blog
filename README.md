@@ -449,3 +449,22 @@ Aturan yang ditegakkan otomatis (sama dengan skill `/dialogika-blog-engine`):
 ```bash
 node scripts/import-markdown.js "<artikel-baru.md>" --upgrade=<slug-lama>
 ```
+
+Aturan lain yang ditegakkan script jembatan:
+- **Slug** artikel baru 3–7 kata, tanpa kata pengisi (`yuk`, `simak`, `ini`, …), tanpa `teori`, tanpa tanggal. Slug yang sudah terbit tidak pernah diubah.
+- **CTA WhatsApp**: semua link ke 0851-6299-2597 jadi `wa.me/6285162992597?text=…` berisi pesan
+  "haloo kak aku penasaran dengan program kelas di Dialogika - dari halaman blog dialogika <judul>".
+  Artikel lama ikut otomatis lewat `assets/js/dialogika-header.js`.
+- **Klaim**: harga, diskon/promo, jumlah alumni, janji hasil ("dijamin …") ditolak, kecuali `--izinkan-klaim`.
+  USP resmi: garansi mengulang, 10x pertemuan offline, 7x pertemuan online, 7 orang per kelas, grup WhatsApp.
+
+## Audit artikel lama (tiap 3 bulan)
+
+```bash
+npm run audit:artikel                       # umur artikel saja
+node scripts/audit-artikel-lama.js --gsc-sekarang=Halaman-sekarang.csv --gsc-sebelum=Halaman-sebelumnya.csv --out=audit.md
+```
+
+Export dari Search Console → Performa → Hasil penelusuran → tab **Halaman** → Ekspor CSV
+(3 bulan terakhir, lalu 3 bulan sebelumnya). Laporan berisi: trafik turun ≥ 20%, artikel hampir
+halaman 1 (posisi 8–20), dan artikel ≥ 24 bulan — kandidat upgrade (`--upgrade=<slug-lama>`).

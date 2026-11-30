@@ -18,6 +18,7 @@
  *   --slug=<slug>  --tanggal=YYYY-MM-DD  --penulis="Nama"
  *   --upgrade=<slug-lama>          tulis ulang artikel lama di URL yang sama (mis. ada
  *                                  penelitian baru); tanggal terbit tetap, + "Diperbarui"
+ *   --izinkan-klaim                lewati cek klaim (harga/promo/alumni) bila klaimnya benar
  *   --dry-run                      cek saja, tidak menulis file
  *   --force                        timpa <slug>.html yang sudah ada
  *
@@ -39,6 +40,8 @@
  *   - peringatan kanibalisasi bila judul/keyword mirip artikel yang sudah tayang
  *   - internal link ke artikel yang tidak ada → ditolak; < 3 internal link → peringatan
  *   - kategori Mental Health tanpa kalimat rujukan ke psikolog → peringatan
+ *   - slug artikel baru: 3–7 kata, tanpa kata pengisi/"teori"/tanggal → ditolak
+ *   - link WhatsApp → nomor resmi + pesan berisi judul; harga/promo/alumni/janji hasil → ditolak
  *   - baris "Baca Juga ... (link menyusul)" dibuang, kandidat artikel ditampilkan
  */
 "use strict";
@@ -81,7 +84,7 @@ const warnings = [];
 const fail = (m) => { console.error("GAGAL: " + m); process.exit(1); };
 
 if (!mdArg || flag("help")) {
-  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(2, 42).map((l) => l.replace(/^ \* ?/, "")).join("\n"));
+  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(2, 45).map((l) => l.replace(/^ \* ?/, "")).join("\n"));
   process.exit(mdArg ? 0 : 1);
 }
 const mdPath = path.resolve(mdArg);
@@ -202,7 +205,21 @@ if (title !== rawTitle) warnings.push(`Judul diubah tanpa titik dua: "${title}"`
 const upgradeOf = slugify(opt("upgrade") || fm.upgrade_of || "");
 const oldEntry = upgradeOf ? articles.find((a) => a.slug === upgradeOf) : null;
 if (upgradeOf && !oldEntry) fail(`--upgrade: artikel "${upgradeOf}" tidak ada di articles.json.`);
-const slug = upgradeOf || slugify(opt("slug") || fm.slug || path.basename(mdPath, ".md"));
+const slug = upgradeOf || slugify(opt("slug") || fm.slug || fm.primary_keyword || rawTitle);
+// Aturan slug (artikel baru saja; slug lama tidak pernah diubah supaya link tidak putus)
+const SLUG_FILLER = new Set("yuk simak ini dia nih loh lho dong sih kok ayo banget berikut guys wajib kepo".split(" "));
+if (!upgradeOf) {
+  const parts = slug.split("-").filter(Boolean);
+  const bad = parts.filter((w) => SLUG_FILLER.has(w));
+  const problems = [];
+  if (parts.length < 3 || parts.length > 7) problems.push(`${parts.length} kata (harus 3–7)`);
+  if (bad.length) problems.push(`kata pengisi: ${bad.join(", ")}`);
+  if (parts.includes("teori")) problems.push('ada "teori" (nama teori jangan di slug)');
+  if (/^\d{4}-\d{2}-\d{2}$|\d{4}-\d{2}-\d{2}/.test(slug)) problems.push("ada tanggal");
+  if (problems.length) fail(`slug "${slug}" tidak sesuai aturan — ${problems.join("; ")}.\n  Tulis slug: di frontmatter, mis. "cara-mengatasi-ngeblank-saat-presentasi" (biasanya = primary keyword).`);
+  if (fs.existsSync(path.join(ROOT, slug + ".html")) && !flag("force"))
+    fail(`slug "${slug}" sudah dipakai artikel lain. Pakai --upgrade=${slug} kalau memang mau memperbarui artikel itu.`);
+}
 if (RESERVED_SLUGS.has(slug)) fail(`slug "${slug}" bentrok dengan halaman lain.`);
 
 let category = opt("kategori") || fm.site_category || fm.kategori_blog || "";
@@ -326,6 +343,31 @@ const contentHtml = marked.parse(body.trim(), { gfm: true, breaks: false })
   .replace(/<p><img src="([^"]+)" alt="([^"]*)" title="([^"]*)"\s*\/?><\/p>/g,
     '<figure class="article-figure"><img src="$1" alt="$2" loading="lazy" decoding="async"><figcaption>$3</figcaption></figure>')
   .replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" decoding="async" ');
+
+// ---------- CTA WhatsApp & klaim ----------
+const WA_URL = "https://wa.me/6285162992597?text=" + encodeURIComponent(
+  "haloo kak aku penasaran dengan program kelas di Dialogika\n- dari halaman blog dialogika " + title);
+let waLinks = 0;
+body = body.replace(/\]\((https?:\/\/(?:wa\.me\/\+?62\d+|api\.whatsapp\.com\/send\?phone=\+?62\d+)[^)\s]*)\)/gi, (m, u) => {
+  if (!/6285162992597/.test(u)) fail(`link WhatsApp bukan nomor resmi Dialogika: ${u}`);
+  waLinks++; return `](${WA_URL})`;
+});
+if (!waLinks) warnings.push("Penutup belum punya link konsultasi WhatsApp di isi artikel (kotak CTA di bawah artikel tetap ada).");
+// Klaim yang tidak boleh dikarang: harga, diskon, promo, jumlah alumni/peserta, janji hasil.
+const CLAIMS = [
+  [/\bRp\.?\s?\d/i, "harga (Rp…)"],
+  [/\b(diskon|potongan harga|cashback|gratis biaya|harga spesial)\b/i, "diskon/harga spesial"],
+  [/\bpromo\b/i, "promo"],
+  [/\b\d[\d.,]*\s*\+?\s*(ribu\s+|juta\s+)?(alumni|peserta|siswa|murid|member)\b/i, "jumlah alumni/peserta"],
+  [/\b(dijamin|pasti berhasil|100\s?%\s*(berhasil|percaya diri|lancar))\b/i, "janji hasil"],
+  [/\bgaransi\b(?!\s+(mengulang|ulang))/i, "garansi selain garansi mengulang"],
+];
+const plainBody = [body, ...takeaways, ...faqs.map((f) => f.question + " " + f.answer)].join("\n").replace(/\]\([^)]*\)/g, "]");
+const claimHits = CLAIMS.filter(([re]) => re.test(plainBody)).map(([re, label]) => `${label}: "…${(plainBody.match(re) || [""])[0]}…"`);
+if (claimHits.length && !flag("izinkan-klaim"))
+  fail("ada klaim yang tidak boleh dikarang — " + claimHits.join("; ") +
+    "\n  USP yang boleh: garansi mengulang, 10x pertemuan offline, 7x pertemuan online, 7 orang per kelas, grup WhatsApp." +
+    "\n  Kalau klaimnya memang benar & dari Ron, jalankan ulang dengan --izinkan-klaim.");
 
 // ---------- internal link & Mental Health ----------
 const slugSet = new Set(articles.map((a) => a.slug));

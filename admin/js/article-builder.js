@@ -167,6 +167,10 @@
         BREADCRUMB_CATEGORY: Utils.escapeHtml(category),
         CATEGORY_URL: Utils.escapeHtml(categoryUrl),
         SLUG: slug,
+        // CTA WhatsApp: pesan otomatis berisi judul artikel (aturan CTA, keputusan Ron 2026-11-30)
+        WA_CTA_URL: "https://wa.me/6285162992597?text=" + encodeURIComponent(
+          "haloo kak aku penasaran dengan program kelas di Dialogika\n- dari halaman blog dialogika " + title
+        ),
       };
 
       var entry = {
