@@ -149,12 +149,22 @@ async function main() {
   const app = initFirebase();
   const db = admin.firestore(app);
   const FieldValue = admin.firestore.FieldValue;
-  const batchSize = 400;
+  // Firestore membatasi ukuran satu batch (~10 MB) — kelompokkan per ukuran, bukan hanya jumlah.
+  const MAX_DOCS = 400;
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const chunks = [];
+  let current = [], bytes = 0;
+  for (const article of articles) {
+    if (current.length && (current.length >= MAX_DOCS || bytes + article._bytes > MAX_BYTES)) {
+      chunks.push(current); current = []; bytes = 0;
+    }
+    current.push(article); bytes += article._bytes;
+  }
+  if (current.length) chunks.push(current);
   let written = 0;
 
-  for (let i = 0; i < articles.length; i += batchSize) {
+  for (const chunk of chunks) {
     const batch = db.batch();
-    const chunk = articles.slice(i, i + batchSize);
     chunk.forEach((article) => {
       const ref = db.collection("articles").doc(article.slug);
       const { _bytes, ...payload } = article;
