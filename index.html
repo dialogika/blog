@@ -180,7 +180,7 @@
       <section class="hero-area dialogika-hero w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto py-space-md" id="categories">
         <div class="flex items-center justify-between mb-space-md">
           <div>
-            <span class="text-label-pill uppercase text-primary tracking-wider">Navigasi Topik Utama</span>
+            <span class="text-label-pill uppercase text-primary tracking-wider">Our Topic</span>
             <h2 class="font-heading text-headline-lg text-on-surface">Kategori Pilihan</h2>
           </div>
           <div class="flex items-center gap-space-xs lg:hidden">
@@ -256,14 +256,14 @@
       <section class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto py-space-lg">
         <div class="hero-grid flex flex-col lg:flex-row gap-gutter-desktop">
           <div class="w-full lg:w-7/12 flex flex-col">
-            <article class="hero-banner-card searchable-card relative flex flex-col h-full bg-surface-card rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group" data-search="public speaking percaya diri presentasi komunikasi">
+            <article id="featured-card" class="hero-banner-card searchable-card relative flex flex-col h-full bg-surface-card rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group" data-search="public speaking percaya diri presentasi komunikasi">
               <div class="relative w-full aspect-[16/10] overflow-hidden bg-surface-container">
-                <img src="assets/images/blog/blog-details-1.jpg" alt="Belajar public speaking bersama Dialogika" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
+                <img id="featured-image" src="assets/images/blog/blog-details-1.jpg" alt="Belajar public speaking bersama Dialogika" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
                 <div class="absolute top-4 left-4 flex flex-wrap gap-2">
                   <span class="bg-primary text-on-primary text-label-pill px-3 py-1 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[14px]">star</span> Pilihan Editor
+                    <span class="material-symbols-outlined text-[14px]">star</span> New Article
                   </span>
-                  <a class="post-category bg-white/90 backdrop-blur-md text-badge-speaking-text text-label-pill px-3 py-1 rounded-full uppercase tracking-wider hover:bg-white" href="#latest">Public Speaking</a>
+                  <a id="featured-category" class="post-category bg-white/90 backdrop-blur-md text-badge-speaking-text text-label-pill px-3 py-1 rounded-full uppercase tracking-wider hover:bg-white" href="#latest">Public Speaking</a>
                 </div>
               </div>
               <div class="hero-banner-content p-space-lg flex-1 flex flex-col justify-between">
@@ -272,17 +272,17 @@
                     <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-[10px]">D</span>
                     <span class="font-semibold text-on-surface">Dialogika Mentor</span>
                     <span>•</span>
-                    <span class="text-primary font-medium">Panduan Komprehensif</span>
+                    <span id="featured-date" class="text-primary font-medium">Panduan Komprehensif</span>
                   </div>
-                  <h1 class="font-heading text-headline-xl-mobile md:text-headline-xl text-on-surface font-extrabold group-hover:text-primary transition-colors mb-space-sm">
+                  <h1 id="featured-title" class="font-heading text-headline-xl-mobile md:text-headline-xl text-on-surface font-extrabold group-hover:text-primary transition-colors mb-space-sm">
                     Suara yang kuat dimulai dari keberanian untuk berlatih.
                   </h1>
-                  <p class="text-body-default md:text-body-lead text-on-surface-variant mb-space-md line-clamp-3">
+                  <p id="featured-excerpt" class="text-body-default md:text-body-lead text-on-surface-variant mb-space-md line-clamp-3">
                     Kumpulan panduan praktis untuk menyampaikan ide dengan jernih, percaya diri, dan berdampak.
                   </p>
                 </div>
                 <div class="pt-space-md border-t border-border-subtle/50">
-                  <a class="hero-read-btn inline-flex items-center gap-space-xs font-heading text-headline-sm font-bold text-primary hover:text-royal-blue-hover transition-colors" href="cara-mengatasi-deg-degan-saat-presentasi-kendalikan-dirimu-teori-fight-or-flight-response">
+                  <a id="featured-link" class="hero-read-btn inline-flex items-center gap-space-xs font-heading text-headline-sm font-bold text-primary hover:text-royal-blue-hover transition-colors" href="cara-mengatasi-deg-degan-saat-presentasi-kendalikan-dirimu-teori-fight-or-flight-response">
                     <span>Mulai Membaca</span>
                     <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                   </a>
@@ -295,9 +295,9 @@
             <div class="flex items-center justify-between pb-1 border-b border-border-subtle/40">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[22px]">auto_stories</span>
-                <span class="font-heading text-headline-sm font-bold text-on-surface">Insight Pilihan Pembaca</span>
+                <span class="font-heading text-headline-sm font-bold text-on-surface">Popular Article</span>
               </div>
-              <span class="text-label-meta text-on-surface-variant">Update Harian</span>
+              <a href="artikel/?urut=populer" class="text-label-meta text-on-surface-variant hover:text-primary">Others</a>
             </div>
             <!-- Diisi oleh homepage.js -->
             <div class="hero-blog-post flex flex-col gap-gutter" id="hero-post-list"></div>
@@ -324,7 +324,7 @@
           <div class="section-title">
             <div class="flex items-center gap-2 mb-1">
               <span class="w-2.5 h-2.5 rounded-full bg-accent-yellow"></span>
-              <span class="section-kicker text-label-pill uppercase text-navy-muted tracking-wider">Sedang Dibaca Ramai</span>
+              <span class="section-kicker text-label-pill uppercase text-navy-muted tracking-wider">Weekly Trending</span>
             </div>
             <h2 class="font-heading text-headline-xl-mobile md:text-headline-xl text-on-surface font-extrabold tracking-tight">Trending Articles</h2>
             <p class="text-body-default text-on-surface-variant">Kumpulan panduan yang paling banyak dibaca komunitas Dialogika.</p>
@@ -353,7 +353,7 @@
         <div class="section-heading-row flex flex-col sm:flex-row sm:items-end justify-between gap-space-sm mb-space-lg">
           <div class="section-title">
             <span class="section-kicker text-label-pill uppercase text-primary tracking-wider">Insight Pilihan</span>
-            <h2 class="font-heading text-headline-xl-mobile md:text-headline-xl text-on-surface font-extrabold tracking-tight">From Dialogika</h2>
+            <h2 class="font-heading text-headline-xl-mobile md:text-headline-xl text-on-surface font-extrabold tracking-tight">Recommend</h2>
           </div>
           <a class="text-link font-heading text-headline-sm text-primary hover:text-royal-blue-hover font-bold inline-flex items-center gap-1" href="artikel/">
             <span>Lihat semua artikel</span><span class="material-symbols-outlined text-[18px]">chevron_right</span>
@@ -518,8 +518,8 @@
           <div class="lg:col-span-8">
             <div class="section-heading-row mb-space-lg">
               <div class="section-title">
-                <span class="section-kicker text-label-pill uppercase text-primary tracking-wider">Terbit Terbaru</span>
-                <h2 class="font-heading text-headline-xl-mobile md:text-headline-xl text-on-surface font-extrabold tracking-tight">Recent Reading List</h2>
+                <span class="section-kicker text-label-pill uppercase text-primary tracking-wider">Deeper Explore</span>
+                <h2 class="font-heading text-headline-xl-mobile md:text-headline-xl text-on-surface font-extrabold tracking-tight">Give this Article a Shot!</h2>
               </div>
             </div>
             <!-- Diisi oleh homepage.js -->

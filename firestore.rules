@@ -275,6 +275,30 @@ service cloud.firestore {
       allow delete: if isStaff();
     }
 
+    // article_period_stats/{periode}_{slug}: { slug, period, views, claps, updatedAt }.
+    // periode = minggu ISO ("2026-W49") atau bulan ("2026-12"), zona WIB. Dipakai beranda untuk
+    // "Weekly Trending" & "Most Popular". Publik: views tepat +1, claps -1..+10 per tulis.
+    function validPeriodWrite(docId) {
+      let d = request.resource.data;
+      let oldClaps = resource == null ? 0 : resource.data.get('claps', 0);
+      return d.keys().hasOnly(['slug', 'period', 'views', 'claps', 'updatedAt'])
+        && d.slug is string && d.period is string
+        && d.period.matches('^[0-9]{4}-(W[0-9]{2}|[0-9]{2})$')
+        && docId == d.period + '_' + d.slug
+        && (resource == null || (d.slug == resource.data.slug && d.period == resource.data.period))
+        && bump('views', 0, 1)
+        && d.get('claps', 0) is int
+        && d.get('claps', 0) >= 0
+        && d.get('claps', 0) - oldClaps >= -1
+        && d.get('claps', 0) - oldClaps <= 10
+        && d.updatedAt == request.time;
+    }
+    match /article_period_stats/{docId} {
+      allow read: if true;
+      allow create, update: if isStaff() || validPeriodWrite(docId);
+      allow delete: if isStaff();
+    }
+
     // ---------- Riwayat revisi artikel ----------
     // articles/{slug}/revisions/{revId} — tidak bisa diubah setelah dibuat.
     match /articles/{slug}/revisions/{revId} {

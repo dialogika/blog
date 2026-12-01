@@ -1,0 +1,150 @@
+{
+  "_note": "DATA DUMMY untuk beranda (Weekly Trending & Most Popular) selama data kunjungan asli belum terkumpul. Dijumlahkan dengan data asli; otomatis diabaikan setelah tanggal 'until'. Hapus file ini kapan saja untuk mematikannya.",
+  "until": "2027-01-31",
+  "articles": [
+    {
+      "slug": "mengatasi-demam-panggung-panduan-lengkap-agar-percaya-diri-di-depan-umum",
+      "weekly": 160,
+      "monthly": 850,
+      "claps": 18
+    },
+    {
+      "slug": "overthinking-sebelum-bicara-di-depan-banyak-orang-atasi-dengan-skill-public-speaking",
+      "weekly": 159,
+      "monthly": 823,
+      "claps": 6
+    },
+    {
+      "slug": "keterbukaan-dalam-komunikasi-interpersonal-kenali-istilah-pria-tidak-bercerita-self-disclosure-theory",
+      "weekly": 109,
+      "monthly": 580,
+      "claps": 8
+    },
+    {
+      "slug": "public-speaking-powerful-pengaruh-komunikasi-verbal-dan-nonverbal-dalam-menyampaikan-pesan",
+      "weekly": 107,
+      "monthly": 547,
+      "claps": 10
+    },
+    {
+      "slug": "3-kemampuan-komunikasi-dalam-dunia-kerja-yang-paling-diperlukan-rugi-kalau-gak-tahu-teori-komunikasi-organisasi",
+      "weekly": 126,
+      "monthly": 543,
+      "claps": 18
+    },
+    {
+      "slug": "21-tips-menjaga-komunikasi-dengan-pasangan-manjur-banget-untuk-kaum-ldr",
+      "weekly": 149,
+      "monthly": 489,
+      "claps": 6
+    },
+    {
+      "slug": "personal-branding-bukan-pencitraan-yuk-kenali-dirimu-dramaturgical-theory",
+      "weekly": 137,
+      "monthly": 457,
+      "claps": 8
+    },
+    {
+      "slug": "tips-public-speaking-untuk-introvert-agar-lebih-percaya-diri",
+      "weekly": 130,
+      "monthly": 446,
+      "claps": 17
+    },
+    {
+      "slug": "kesalahan-personal-branding-ini-dia-5-hal-yang-sering-dilakukan-anak-muda",
+      "weekly": 143,
+      "monthly": 443,
+      "claps": 10
+    },
+    {
+      "slug": "kalau-traffic-susah-naik-di-konten-atau-platform-kamumungkin-cara-nulis-personal-branding-nya-yang-salah",
+      "weekly": 140,
+      "monthly": 436,
+      "claps": 3
+    },
+    {
+      "slug": "gugup-saat-presentasi-panduan-lengkap-mengatasi-grogi-dan-nervous",
+      "weekly": 126,
+      "monthly": 391,
+      "claps": 16
+    },
+    {
+      "slug": "cara-memperkenalkan-diri-saat-interview-yuk-sesuaikan-dengan-posisi-yang-dilamar-audience-design-theory",
+      "weekly": 104,
+      "monthly": 368,
+      "claps": 13
+    },
+    {
+      "slug": "bangun-percaya-diri-kunci-sukses-yang-bisa-kamu-kuasai",
+      "weekly": 70,
+      "monthly": 363,
+      "claps": 3
+    },
+    {
+      "slug": "contoh-pidato-saat-hajatan-pernikahan-buat-momen-ini-berkesan---self-disclosure",
+      "weekly": 69,
+      "monthly": 362,
+      "claps": 12
+    },
+    {
+      "slug": "cara-membangun-positive-vibes-yuk-terapkan-ke-public-speaking-mu-the-3-elements-of-charisma",
+      "weekly": 64,
+      "monthly": 344,
+      "claps": 10
+    },
+    {
+      "slug": "takut-bicara-di-depan-umum-ini-teknik-public-speaking-yang-efektif",
+      "weekly": 57,
+      "monthly": 343,
+      "claps": 9
+    },
+    {
+      "slug": "5-kesalahan-umum-dalam-public-speaking-yang-mengurangi-kesan-profesional",
+      "weekly": 54,
+      "monthly": 323,
+      "claps": 2
+    },
+    {
+      "slug": "mengapa-cara-penyampaian-pesan-mempengaruhi-komunikasi-yuk-kenali-cara-audiens-menilai-pesan-elm-theory",
+      "weekly": 70,
+      "monthly": 311,
+      "claps": 3
+    },
+    {
+      "slug": "cara-menyampaikan-pendapat-dalam-rapat-cek-rumusnya-di-sini-the-pyramid-principle-theory",
+      "weekly": 52,
+      "monthly": 283,
+      "claps": 17
+    },
+    {
+      "slug": "sering-minder-dan-tidak-percaya-diri-hati-hati-kena-imposter-syndrome",
+      "weekly": 51,
+      "monthly": 249,
+      "claps": 15
+    },
+    {
+      "slug": "cara-menghubungi-hrd-untuk-follow-up-hasil-interview-dengan-profesional-pelajari-etikanya",
+      "weekly": 49,
+      "monthly": 246,
+      "claps": 5
+    },
+    {
+      "slug": "eksplorasi-diri-belajar-public-speaking-otodidak---andragogi",
+      "weekly": 54,
+      "monthly": 231,
+      "claps": 8
+    },
+    {
+      "slug": "cara-mengatasi-ngeblank-saat-presentasi",
+      "weekly": 34,
+      "monthly": 189,
+      "claps": 5
+    },
+    {
+      "slug": "cara-mengatur-intonasi-saat-presentasi-yuk-mulai-atur-intonasimu-teori-intonasi",
+      "weekly": 33,
+      "monthly": 171,
+      "claps": 10
+    }
+  ]
+}
