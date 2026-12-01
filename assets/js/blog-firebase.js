@@ -634,11 +634,31 @@
     });
   }
 
+  /* Hitung kunjungan → article_stats + article_period_stats (dipakai beranda untuk
+     "Weekly Trending", "Most Popular", dan "Give this Article a Shot!").
+     Sekali per sesi tab per artikel; bot otomatis & preview lokal tidak dihitung. */
+  function initViewTracking(dbPromise, slug) {
+    if (!slug || navigator.webdriver) return;
+    if (/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || location.protocol === "file:") return;
+    var key = "dialogika-viewed-" + slug;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch (e) { /* storage diblokir → tetap hitung */ }
+    dbPromise
+      .then(function (db) {
+        if (!db || !db.isConfigured() || typeof db.trackView !== "function") return;
+        return db.trackView(slug);
+      })
+      .catch(function () {});
+  }
+
   window.DialogikaBlogFirebase = {
     init: function (opts) {
       opts = opts || {};
       var dbPromise = ensureBlogDB();
       injectStyles();
+      initViewTracking(dbPromise, opts.slug);
       initClap(dbPromise, opts);
       initNewsletter(dbPromise, opts);
       initDownload(dbPromise, opts.slug);

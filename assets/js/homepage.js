@@ -169,11 +169,10 @@
     );
   }
 
-  function renderHeroPosts(articles) {
+  function renderHeroPosts(list) {
     var root = document.getElementById("hero-post-list");
     if (!root) return;
-    root.innerHTML = articles
-      .slice(1, 3)
+    root.innerHTML = list
       .map(function (article, index) {
         var category = getCategory(article);
         var accent = index === 1 ? " accent-card" : "";
@@ -212,12 +211,11 @@
       .join("");
   }
 
-  function renderTrending(articles) {
+  function renderTrending(leftItems, article) {
     var list = document.getElementById("trending-list");
     var feature = document.getElementById("trending-feature");
     if (!list || !feature) return;
 
-    var leftItems = articles.slice(3, 6);
     list.innerHTML = leftItems
       .map(function (article) {
         var category = getCategory(article);
@@ -246,8 +244,10 @@
       })
       .join("");
 
-    var article = articles[6] || articles[0];
-    if (!article) return;
+    if (!article) {
+      feature.innerHTML = "";
+      return;
+    }
     feature.innerHTML =
       '<article class="trending-feature searchable-card relative bg-surface-card rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row group" data-search="' +
       escapeHtml(getSearch(article)) +
@@ -279,11 +279,10 @@
       '" class="inline-flex items-center gap-1 font-heading text-headline-sm font-bold text-primary hover:text-royal-blue-hover mt-1">Baca artikel <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span></a></div></article>';
   }
 
-  function renderFollowing(articles) {
+  function renderFollowing(list) {
     var root = document.getElementById("following-list");
     if (!root) return;
-    root.innerHTML = articles
-      .slice(0, 3)
+    root.innerHTML = list
       .map(function (article, index) {
         var category = getCategory(article);
         return (
@@ -363,11 +362,10 @@
     });
   }
 
-  function renderSidebar(articles) {
+  function renderSidebar(list) {
     var root = document.getElementById("latest-sidebar-list");
     if (!root) return;
-    root.innerHTML = sortLatestUpdated(articles)
-      .slice(0, 3)
+    root.innerHTML = list
       .map(function (article, index) {
         var dateText = article.updated
           ? "Diperbarui " + formatDate(article.updated)
@@ -400,11 +398,10 @@
       .join("");
   }
 
-  function renderRecent(articles) {
+  function renderRecent(list) {
     var root = document.getElementById("recent-list");
     if (!root) return;
-    root.innerHTML = sortNewestCreated(articles)
-      .slice(0, 6)
+    root.innerHTML = list
       .map(function (article) {
         var author = safeText(article.author, "Dialogika");
         var dateLabel = formatDate(article.date);
@@ -561,7 +558,6 @@
   }
 
   var trendingBound = false;
-
   function bindTrendingControls() {
     if (trendingBound) return;
     trendingBound = true;
@@ -590,22 +586,237 @@
       });
   }
 
-  function renderAll(articles) {
-    if (!articles || !articles.length) return;
-    renderHeroPosts(articles);
-    renderTrending(articles);
-    renderFollowing(articles);
-    renderSidebar(articles);
-    renderRecent(articles);
-    updateTopicCounts(articles);
+  /* ---------------- New Article (kartu besar kiri) ---------------- */
+  function renderFeatured(article) {
+    if (!article) return;
+    var card = document.getElementById("featured-card");
+    var img = document.getElementById("featured-image");
+    var category = document.getElementById("featured-category");
+    var date = document.getElementById("featured-date");
+    var title = document.getElementById("featured-title");
+    var excerpt = document.getElementById("featured-excerpt");
+    var link = document.getElementById("featured-link");
+    if (card) card.setAttribute("data-search", getSearch(article));
+    if (img) {
+      img.src = getImage(article, "assets/images/blog/blog-details-1.jpg");
+      img.alt = article.title || "";
+    }
+    if (category) category.textContent = getCategory(article);
+    if (date) date.textContent = formatDate(article.date);
+    if (title) {
+      title.innerHTML =
+        '<a href="' + escapeHtml(article.url) + '">' + escapeHtml(article.title) + "</a>";
+    }
+    if (excerpt)
+      excerpt.textContent = safeText(article.excerpt, "Baca artikel terbaru dari Dialogika.");
+    if (link) link.href = article.url;
+  }
+
+  /* ---------------- Statistik pembaca (Firestore) ----------------
+     claps   : article_claps   → Popular Article
+     monthly : article_period_stats bulan ini (views + claps) → Most Popular
+     weekly  : article_period_stats minggu ini (views)        → Weekly Trending
+     views   : article_stats (total views)                    → Give this Article a Shot! (paling jarang dibaca)
+     + assets/data/home-seed.json: data dummy weekly/monthly yang dijumlahkan dengan data asli
+       sampai tanggal `until` (selama data kunjungan asli belum terkumpul).
+     Hasil disimpan 30 menit di localStorage supaya tidak membaca Firestore tiap reload. */
+  var STATS_CACHE_KEY = "dialogika-home-stats-v1";
+  var STATS_TTL = 30 * 60 * 1000;
+  var STATS_WAIT = 2500;
+  var VIEW_SAMPLE = 150;
+
+  function readStatsCache() {
+    try {
+      var cached = JSON.parse(localStorage.getItem(STATS_CACHE_KEY) || "null");
+      if (!cached || !cached.stats || Date.now() - cached.at > STATS_TTL) return null;
+      return cached.stats;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeStatsCache(stats) {
+    try {
+      localStorage.setItem(STATS_CACHE_KEY, JSON.stringify({ at: Date.now(), stats: stats }));
+    } catch (e) { /* abaikan */ }
+  }
+
+  function fetchStats() {
+    var db = window.BlogDB;
+    if (!db || typeof db.getTopClaps !== "function" || !db.isConfigured())
+      return Promise.resolve(null);
+    var keys = db.periodKeys();
+    function safe(promise) {
+      return promise.catch(function () { return null; });
+    }
+    return Promise.all([
+      safe(db.getTopClaps(30)),
+      safe(db.getTopViews(VIEW_SAMPLE)),
+      safe(db.getTopPeriod(keys.week, 15)),
+      safe(db.getTopPeriod(keys.month, 30)),
+    ]).then(function (r) {
+      if (r[0] === null && r[1] === null && r[2] === null && r[3] === null) return null;
+      var stats = {
+        claps: r[0] || [],
+        views: r[1] || [],
+        weekly: r[2] || [],
+        monthly: r[3] || [],
+        viewsOk: r[1] !== null,
+      };
+      writeStatsCache(stats);
+      return stats;
+    });
+  }
+
+  function loadDownloads() {
+    return fetch("assets/data/downloads.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; });
+  }
+
+  function loadSeed() {
+    return fetch("assets/data/home-seed.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  /* Gabungkan data dummy ke statistik asli (dijumlahkan per slug). Angka mingguan
+     diberi variasi per minggu supaya Weekly Trending tidak sama terus. */
+  function mergeSeed(stats, seed) {
+    stats = stats || { claps: [], views: [], weekly: [], monthly: [], viewsOk: false };
+    if (!seed || !Array.isArray(seed.articles)) return stats;
+    if (seed.until && new Date(seed.until + "T23:59:59+07:00").getTime() < Date.now()) return stats;
+    var week = String(Math.floor((Date.now() + 3 * 86400000 + 7 * 3600000) / 604800000));
+    function sum(rows, add) {
+      var map = {};
+      (rows || []).forEach(function (r) { map[r.slug] = { slug: r.slug, views: r.views || 0, claps: r.claps || 0 }; });
+      add.forEach(function (r) {
+        var m = map[r.slug] || (map[r.slug] = { slug: r.slug, views: 0, claps: 0 });
+        m.views += r.views;
+        m.claps += r.claps;
+      });
+      return Object.keys(map).map(function (k) { return map[k]; });
+    }
+    var weeklyAdd = seed.articles.map(function (r) {
+      var factor = 0.35 + (dailyRank(week + r.slug) % 1000) / 1000; // 0.35 – 1.35
+      return { slug: r.slug, views: Math.round((r.weekly || 0) * factor), claps: 0 };
+    });
+    var monthlyAdd = seed.articles.map(function (r) {
+      return { slug: r.slug, views: r.monthly || 0, claps: r.claps || 0 };
+    });
+    return {
+      claps: stats.claps,
+      views: stats.views,
+      viewsOk: stats.viewsOk,
+      weekly: sum(stats.weekly, weeklyAdd),
+      monthly: sum(stats.monthly, monthlyAdd),
+    };
+  }
+
+  /* Urutan acak yang tetap sepanjang hari (tidak berubah tiap reload). */
+  function dailyRank(slug) {
+    var seed = new Date().toISOString().slice(0, 10) + String(slug);
+    var h = 2166136261;
+    for (var i = 0; i < seed.length; i++) {
+      h ^= seed.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function buildSections(articles, downloads, stats) {
+    stats = stats || { claps: [], views: [], weekly: [], monthly: [], viewsOk: false };
+    var newest = sortNewestCreated(articles);
+    var bySlug = {};
+    newest.forEach(function (a) {
+      if (a && a.slug) bySlug[a.slug] = a;
+    });
+
+    // Satu artikel hanya tampil di satu section (kecuali sidebar Latest Post).
+    var used = {};
+    function pick(n, sources) {
+      var out = [];
+      for (var s = 0; s < sources.length && out.length < n; s++) {
+        var list = sources[s];
+        for (var i = 0; i < list.length && out.length < n; i++) {
+          var a = list[i];
+          if (!a || !a.slug || used[a.slug]) continue;
+          used[a.slug] = true;
+          out.push(a);
+        }
+      }
+      return out;
+    }
+    function ranked(rows, score) {
+      return (rows || [])
+        .filter(function (r) { return r && bySlug[r.slug] && score(r) > 0; })
+        .sort(function (x, y) { return score(y) - score(x); })
+        .map(function (r) { return bySlug[r.slug]; });
+    }
+
+    var byClaps = ranked(stats.claps, function (r) { return r.count; });
+    var byViews = ranked(stats.views, function (r) { return r.views; });
+    var byMonth = ranked(stats.monthly, function (r) { return r.views + r.claps; });
+    var byWeek = ranked(stats.weekly, function (r) { return r.views; });
+    var withCheatsheet = newest.filter(function (a) {
+      var d = downloads && downloads[a.slug];
+      return d && d.active !== false;
+    });
+
+    var featured = pick(1, [newest])[0];
+    var popular = pick(3, [byClaps, newest]);
+    var mostPopular = pick(1, [byMonth, byViews, byClaps, newest])[0];
+    var weekly = pick(3, [byWeek, byMonth, byViews, byClaps, newest]);
+    var recommend = pick(3, [withCheatsheet, newest]);
+
+    // Paling jarang dibaca: views terkecil dulu. Artikel di luar sampel top-N
+    // dianggap ≤ views terkecil di sampel (0 kalau seluruh data sudah terbaca).
+    var viewMap = {};
+    stats.views.forEach(function (r) { viewMap[r.slug] = r.views; });
+    var floor = stats.views.length >= VIEW_SAMPLE ? stats.views[stats.views.length - 1].views : 0;
+    function viewsOf(a) {
+      return Object.prototype.hasOwnProperty.call(viewMap, a.slug) ? viewMap[a.slug] : floor;
+    }
+    var leastRead = newest.slice().sort(function (a, b) {
+      return viewsOf(a) - viewsOf(b) || dailyRank(a.slug) - dailyRank(b.slug);
+    });
+    var rarely = pick(6, [leastRead]);
+
+    return {
+      featured: featured,
+      popular: popular,
+      mostPopular: mostPopular,
+      weekly: weekly,
+      recommend: recommend,
+      rarely: rarely,
+      latest: sortLatestUpdated(articles).slice(0, 3),
+    };
+  }
+
+  function renderAll(articles, downloads, stats, seed) {
+    var s = buildSections(articles, downloads, mergeSeed(stats, seed));
+    renderFeatured(s.featured);
+    renderHeroPosts(s.popular);
+    renderTrending(s.weekly, s.mostPopular);
+    renderFollowing(s.recommend);
+    renderSidebar(s.latest);
+    renderRecent(s.rarely);
     setCards();
     bindTrendingControls();
   }
 
+  /* Konteks render terakhir — dipakai ulang saat ArticlesSource mengirim artikel baru (onUpdate). */
+  var ctx = { articles: null, downloads: {}, stats: null, seed: null, rendered: false };
+
   function loadArticleData() {
     if (window.ArticlesSource) {
       return window.ArticlesSource.load("assets/data/articles.json", {
-        onUpdate: renderAll,
+        onUpdate: function (articles) {
+          if (!articles || !articles.length) return;
+          ctx.articles = articles;
+          updateTopicCounts(articles);
+          if (ctx.rendered) renderAll(ctx.articles, ctx.downloads, ctx.stats, ctx.seed);
+        },
       });
     }
     return fetch("assets/data/articles.json").then(function (response) {
@@ -614,8 +825,38 @@
   }
 
   function initDynamicContent() {
-    loadArticleData()
-      .then(renderAll)
+    var cached = readStatsCache();
+    var statsPromise = cached
+      ? Promise.resolve(cached)
+      : fetchStats().catch(function () { return null; });
+
+    Promise.all([loadArticleData(), loadDownloads(), loadSeed()])
+      .then(function (r) {
+        ctx.articles = ctx.articles || r[0];
+        ctx.downloads = r[1] || {};
+        ctx.seed = r[2];
+        if (!ctx.articles || !ctx.articles.length) return;
+        updateTopicCounts(ctx.articles);
+
+        // Tunggu statistik maks. 2,5 detik; kalau lebih lama, tampilkan urutan cadangan
+        // dulu lalu perbarui begitu statistik datang.
+        var rendered = false;
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) return;
+          rendered = true;
+          ctx.rendered = true;
+          renderAll(ctx.articles, ctx.downloads, null, ctx.seed);
+        }, STATS_WAIT);
+        statsPromise.then(function (stats) {
+          settled = true;
+          clearTimeout(timer);
+          ctx.stats = stats;
+          if (rendered && !stats) return;
+          ctx.rendered = true;
+          renderAll(ctx.articles, ctx.downloads, stats, ctx.seed);
+        });
+      })
       .catch(function () {});
   }
 

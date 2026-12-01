@@ -26,6 +26,41 @@
   var loadPromise = null;
   var services = {};
 
+  /* ---------- Periode statistik (WIB, UTC+7) ---------- */
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function periodKeys(date) {
+    // Geser ke WIB lalu pakai method UTC supaya hasil sama di zona waktu mana pun.
+    var d = new Date((date ? date.getTime() : Date.now()) + 7 * 3600 * 1000);
+    var month = d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1);
+    // Minggu ISO-8601: minggu yang memuat hari Kamis.
+    var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    var day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    var yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    var week = Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
+    return { week: t.getUTCFullYear() + "-W" + pad2(week), month: month };
+  }
+
+  function periodDocId(period, slug) {
+    return period + "_" + String(slug);
+  }
+
+  /** Payload `article_period_stats` — `fields` berisi delta, mis. { views: 1 } atau { claps: -1 }. */
+  function periodPayload(slug, period, fields) {
+    var data = {
+      slug: String(slug),
+      period: period,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    };
+    Object.keys(fields).forEach(function (key) {
+      data[key] = firebase.firestore.FieldValue.increment(fields[key]);
+    });
+    return data;
+  }
+
   function isConfigured() {
     var key = String(CONFIG.apiKey || "");
     return Boolean(
@@ -492,6 +527,12 @@
             { merge: true }
           )
           .then(function () {
+            // Clap bulan ini (untuk "Most Popular" beranda). Gagal → abaikan, total tetap tercatat.
+            s.db
+              .collection("article_period_stats")
+              .doc(periodDocId(periodKeys().month, slug))
+              .set(periodPayload(slug, periodKeys().month, { claps: step }), { merge: true })
+              .catch(function () {});
             return ref.get();
           })
           .then(function (doc) {
@@ -499,6 +540,75 @@
             return isNaN(count) || count < 0 ? 0 : count;
           });
       });
+    },
+
+    /** Kunci periode statistik (zona WIB): { week: "2026-W49", month: "2026-12" }. */
+    periodKeys: function (date) {
+      return periodKeys(date);
+    },
+
+    /**
+     * Catat 1 kunjungan artikel: total di `article_stats/{slug}.views`,
+     * per minggu & per bulan di `article_period_stats/{periode}_{slug}.views`.
+     */
+    trackView: function (slug) {
+      if (!slug) return Promise.resolve();
+      var keys = periodKeys();
+      return ready().then(function (s) {
+        var inc = firebase.firestore.FieldValue.increment(1);
+        var now = firebase.firestore.FieldValue.serverTimestamp();
+        var col = s.db.collection("article_period_stats");
+        return Promise.all([
+          s.db.collection("article_stats").doc(String(slug)).set({ views: inc, updatedAt: now }, { merge: true }),
+          col.doc(periodDocId(keys.week, slug)).set(periodPayload(slug, keys.week, { views: 1 }), { merge: true }),
+          col.doc(periodDocId(keys.month, slug)).set(periodPayload(slug, keys.month, { views: 1 }), { merge: true }),
+        ]);
+      });
+    },
+
+    /** Artikel dengan clap terbanyak sepanjang waktu → [{ slug, count }]. */
+    getTopClaps: function (limit) {
+      return ready()
+        .then(function (s) {
+          return s.db.collection("article_claps").orderBy("count", "desc").limit(limit || 20).get();
+        })
+        .then(function (snap) {
+          return snap.docs.map(function (doc) {
+            return { slug: doc.id, count: Number((doc.data() || {}).count || 0) };
+          });
+        });
+    },
+
+    /** Artikel dengan kunjungan terbanyak sepanjang waktu → [{ slug, views }]. */
+    getTopViews: function (limit) {
+      return ready()
+        .then(function (s) {
+          return s.db.collection("article_stats").orderBy("views", "desc").limit(limit || 20).get();
+        })
+        .then(function (snap) {
+          return snap.docs.map(function (doc) {
+            return { slug: doc.id, views: Number((doc.data() || {}).views || 0) };
+          });
+        });
+    },
+
+    /** Artikel terbanyak dikunjungi dalam satu periode → [{ slug, views, claps }]. */
+    getTopPeriod: function (period, limit) {
+      return ready()
+        .then(function (s) {
+          return s.db
+            .collection("article_period_stats")
+            .where("period", "==", String(period))
+            .orderBy("views", "desc")
+            .limit(limit || 20)
+            .get();
+        })
+        .then(function (snap) {
+          return snap.docs.map(function (doc) {
+            var d = doc.data() || {};
+            return { slug: d.slug, views: Number(d.views || 0), claps: Number(d.claps || 0) };
+          });
+        });
     },
 
     /** Simpan email subscriber newsletter ke `newsletter_subscribers`. */

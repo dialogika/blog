@@ -132,7 +132,7 @@
     var cat = p.get("kategori");
     state.category = cat && CATEGORIES.indexOf(normalizeCategory(cat)) !== -1 ? normalizeCategory(cat) : "Semua";
     var sort = p.get("urut");
-    state.sort = sort === "oldest" || sort === "az" ? sort : "newest";
+    state.sort = sort === "oldest" || sort === "az" || sort === "populer" ? sort : "newest";
     state.page = Math.max(1, parseInt(p.get("hal"), 10) || 1);
   }
 
@@ -158,6 +158,7 @@
       if (state.sort === "az") return a.title.localeCompare(b.title, "id");
       var da = a._date ? a._date.getTime() : 0;
       var db = b._date ? b._date.getTime() : 0;
+      if (state.sort === "populer") return (claps[b.slug] || 0) - (claps[a.slug] || 0) || db - da;
       return state.sort === "oldest" ? da - db : db - da;
     });
     return result;
@@ -311,6 +312,7 @@
     state.sort = els.sort.value;
     state.page = 1;
     render(false);
+    if (state.sort === "populer") loadClaps();
   });
   els.chips.addEventListener("click", function (e) {
     var chip = e.target.closest(".dlg-chip");
@@ -339,9 +341,27 @@
     render(true);
   });
 
+  /* ---------------- Urut "Populer" (clap terbanyak, Firestore article_claps) ---------------- */
+  var claps = {};
+  var clapsPromise = null;
+  function loadClaps() {
+    if (clapsPromise) return clapsPromise;
+    var db = window.BlogDB;
+    if (!db || typeof db.getTopClaps !== "function" || !db.isConfigured()) return Promise.resolve();
+    clapsPromise = db
+      .getTopClaps(300)
+      .then(function (rows) {
+        rows.forEach(function (r) { claps[r.slug] = r.count; });
+        if (state.sort === "populer" && state.all.length) render(false);
+      })
+      .catch(function () { clapsPromise = null; });
+    return clapsPromise;
+  }
+
   /* ---------------- Init ---------------- */
   readUrl();
   syncControls();
+  if (state.sort === "populer") loadClaps();
 
   var dataPromise = window.ArticlesSource
     ? window.ArticlesSource.load(DATA_URL)
