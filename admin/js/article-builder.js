@@ -141,6 +141,7 @@
           title: title,
           description: metaDesc,
           image: featuredImageUrl,
+          author: author,
           publishedDateIso: publishedDateIso,
           modifiedDateIso: modifiedDateIso,
           canonicalUrl: canonicalUrl,

@@ -7,6 +7,30 @@
 
   var esc = BlogGenerator.Utils.escapeJson;
 
+  var ORG_AUTHOR = { "@type": "Organization", "name": "Dialogika", "url": "https://dialogika.co" };
+
+  /* Profil penulis yang dikenal (foto & jabatan untuk JSON-LD Person). */
+  var AUTHOR_PROFILES = {
+    "ron ashrovy": {
+      "jobTitle": "Founder & CEO Dialogika",
+      "image": "https://www.dialogika.co/blog/assets/images/author/ron.jpg"
+    }
+  };
+
+  /** Penulis "Dialogika"/kosong → Organization; nama orang → Person (bekerja di Dialogika). */
+  function authorSchema(name) {
+    var n = String(name || "").trim();
+    if (!n || n.toLowerCase() === "dialogika") return ORG_AUTHOR;
+    var person = { "@type": "Person", "name": n };
+    var profile = AUTHOR_PROFILES[n.toLowerCase()];
+    if (profile) {
+      person.jobTitle = profile.jobTitle;
+      person.image = profile.image;
+    }
+    person.worksFor = ORG_AUTHOR;
+    return person;
+  }
+
   BlogGenerator.Schema = {
     /**
      * Generate Article JSON-LD.
@@ -20,11 +44,7 @@
         "headline": data.title,
         "description": data.description,
         "image": data.image,
-        "author": {
-          "@type": "Organization",
-          "name": "Dialogika",
-          "url": "https://dialogika.co"
-        },
+        "author": authorSchema(data.author),
         "publisher": {
           "@type": "Organization",
           "name": "Dialogika",
