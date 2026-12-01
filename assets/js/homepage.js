@@ -560,12 +560,16 @@
     });
   }
 
+  var trendingBound = false;
+
   function bindTrendingControls() {
-    var trendingItems = Array.prototype.slice.call(
-      document.querySelectorAll(".trending-single-item"),
-    );
+    if (trendingBound) return;
+    trendingBound = true;
     var offset = 0;
     function rotateTrending(direction) {
+      var trendingItems = Array.prototype.slice.call(
+        document.querySelectorAll(".trending-single-item"),
+      );
       if (!trendingItems.length) return;
       offset =
         (offset + direction + trendingItems.length) % trendingItems.length;
@@ -586,9 +590,23 @@
       });
   }
 
+  function renderAll(articles) {
+    if (!articles || !articles.length) return;
+    renderHeroPosts(articles);
+    renderTrending(articles);
+    renderFollowing(articles);
+    renderSidebar(articles);
+    renderRecent(articles);
+    updateTopicCounts(articles);
+    setCards();
+    bindTrendingControls();
+  }
+
   function loadArticleData() {
     if (window.ArticlesSource) {
-      return window.ArticlesSource.load("assets/data/articles.json");
+      return window.ArticlesSource.load("assets/data/articles.json", {
+        onUpdate: renderAll,
+      });
     }
     return fetch("assets/data/articles.json").then(function (response) {
       return response.json();
@@ -597,17 +615,7 @@
 
   function initDynamicContent() {
     loadArticleData()
-      .then(function (articles) {
-        if (!articles || !articles.length) return;
-        renderHeroPosts(articles);
-        renderTrending(articles);
-        renderFollowing(articles);
-        renderSidebar(articles);
-        renderRecent(articles);
-        updateTopicCounts(articles);
-        setCards();
-        bindTrendingControls();
-      })
+      .then(renderAll)
       .catch(function () {});
   }
 

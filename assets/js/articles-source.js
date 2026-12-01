@@ -2,13 +2,14 @@
  * Dialogika — Sumber Data Artikel
  * ================================
  * Satu pintu untuk semua halaman listing (beranda, arsip, kategori, artikel terkait):
- *   - Utama    : articles.json statis (ringan, di-cache, tidak memakai kuota baca `articles`).
- *   - Tambahan : koleksi `article_index` di Firestore (ringan, tanpa HTML) agar artikel baru
- *                yang langsung di-upload lewat form writer langsung muncul di beranda & listing.
+ *   - Utama    : articles.json statis (instan, ringan, tidak menunggu SDK Firebase).
+ *   - Tambahan : koleksi ringan `article_index` di Firestore (tanpa HTML) dimuat
+ *                di background lewat options.onUpdate agar artikel baru dari form writer
+ *                muncul tanpa memperlambat halaman atau menimpa data statis terbaru.
  *   - Cadangan : `articles` di Firestore, hanya kalau articles.json gagal dimuat / kosong.
  *
  * Pemakaian:
- *   ArticlesSource.load("assets/data/articles.json").then(function (articles) { ... });
+ *   ArticlesSource.load("assets/data/articles.json", { onUpdate: fn }).then(function (articles) { ... });
  */
 (function () {
   "use strict";
@@ -66,23 +67,37 @@
     return article.createdAt || parseDateMs(article.date) || article.updatedAt || 0;
   }
 
+  function freshnessMs(article) {
+    if (!article) return 0;
+    return Math.max(
+      parseDateMs(article.updated),
+      parseDateMs(article.date),
+      Number(article.createdAt) || 0
+    );
+  }
+
   function mergeAndSort(staticList, remoteList) {
     var bySlug = Object.create(null);
     var merged = [];
-    (remoteList || []).forEach(function (item) {
-      if (!item || !item.slug) return;
-      bySlug[item.slug] = item;
-      merged.push(item);
-    });
     (staticList || []).forEach(function (item) {
       if (!item) return;
-      if (item.slug && bySlug[item.slug]) {
-        if (!bySlug[item.slug].updated && item.updated) {
-          bySlug[item.slug].updated = item.updated;
-        }
+      if (item.slug) bySlug[item.slug] = item;
+      merged.push(item);
+    });
+    (remoteList || []).forEach(function (item) {
+      if (!item || !item.slug) return;
+      var existing = bySlug[item.slug];
+      if (!existing) {
+        bySlug[item.slug] = item;
+        merged.push(item);
         return;
       }
-      merged.push(item);
+      /* Hanya timpa entri statis jika data Firestore memang lebih baru. */
+      if (freshnessMs(item) > freshnessMs(existing)) {
+        var idx = merged.indexOf(existing);
+        if (idx !== -1) merged[idx] = item;
+        bySlug[item.slug] = item;
+      }
     });
     return merged.sort(function (a, b) {
       var pa = primaryTimestamp(a);
@@ -105,22 +120,9 @@
   }
 
   function loadFirestoreIndex(options) {
-    var hasDB = window.BlogDB && window.BlogDB.isConfigured();
-    if (!hasDB) return Promise.resolve([]);
-
-    var indexPromise = typeof window.BlogDB.loadArticleIndex === "function"
-      ? window.BlogDB.loadArticleIndex(options).catch(function () { return []; })
-      : Promise.resolve([]);
-
-    return indexPromise
-      .then(function (list) {
-        if (list && list.length) return list;
-        if (typeof window.BlogDB.loadLatestFromArticles === "function") {
-          return window.BlogDB.loadLatestFromArticles(12).catch(function () { return []; });
-        }
-        return [];
-      })
-      .then(normalizeUrls);
+    var hasIndex = window.BlogDB && typeof window.BlogDB.loadArticleIndex === "function";
+    if (!hasIndex || !window.BlogDB.isConfigured()) return Promise.resolve([]);
+    return window.BlogDB.loadArticleIndex(options).then(normalizeUrls).catch(function () { return []; });
   }
 
   function loadFirestoreFallback(options) {
@@ -132,15 +134,21 @@
   var ArticlesSource = {
     load: function (fallbackUrl, options) {
       options = options || {};
-      return Promise.all([loadStatic(fallbackUrl), loadFirestoreIndex(options)])
-        .then(function (results) {
-          var staticArticles = results[0];
-          var indexArticles = results[1];
-          if (staticArticles.length || indexArticles.length) {
-            return mergeAndSort(staticArticles, indexArticles);
+      return loadStatic(fallbackUrl).then(function (staticArticles) {
+        if (staticArticles.length) {
+          if (typeof options.onUpdate === "function") {
+            loadFirestoreIndex(options).then(function (indexArticles) {
+              if (!indexArticles || !indexArticles.length) return;
+              options.onUpdate(mergeAndSort(staticArticles, indexArticles));
+            });
           }
+          return staticArticles;
+        }
+        return loadFirestoreIndex(options).then(function (indexArticles) {
+          if (indexArticles && indexArticles.length) return indexArticles;
           return loadFirestoreFallback(options);
         });
+      });
     },
   };
 
