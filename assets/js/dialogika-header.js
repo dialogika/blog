@@ -131,6 +131,9 @@
   var WA_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.19 8.19 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24M9.11 7.39c-.17 0-.43.07-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.39 1.01 2.56.13.17 1.74 2.64 4.19 3.7.59.25 1.04.4 1.4.51.59.19 1.13.17 1.56.1.48-.07 1.48-.61 1.69-1.19.2-.59.2-1.09.14-1.19-.06-.1-.21-.16-.44-.27-.23-.12-1.37-.68-1.58-.76-.21-.07-.36-.11-.51.13-.15.23-.58.74-.71.89-.13.14-.26.16-.48.05-.23-.12-.96-.36-1.84-1.14-.68-.6-1.14-1.35-1.27-1.58-.13-.22-.01-.35.1-.46.11-.1.24-.27.36-.41.12-.14.16-.25.24-.4.08-.15.04-.29-.02-.4-.06-.11-.51-1.23-.7-1.68-.18-.45-.37-.39-.51-.39h-.44"/></svg>';
 
+  var WRITE_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
   /* ---------------- Renderer ---------------- */
   function renderTag(tag, yellow) {
     return tag ? '<span class="dlg-tag' + (yellow ? " dlg-tag--yellow" : "") + '">' + esc(tag) + "</span>" : "";
@@ -229,8 +232,8 @@
       '<a class="dlg-logo" href="' + url("") + '" aria-label="Blog Dialogika - Beranda"><img src="' + url("assets/images/logo/logo.png") + '" alt="Dialogika" width="132" height="40" /></a>' +
       '<div class="dlg-actions">' +
       '<div class="dlg-search-holder">' + searchForm("dlg-search-input") + "</div>" +
-      '<a class="dlg-circle" href="' + url("artikel/") + '" aria-label="Artikel terbaru" title="Artikel terbaru">' + icon("notifications") + '<span class="dlg-circle__dot"></span></a>' +
-      '<a class="dlg-circle" href="' + SITE + '" aria-label="Website Dialogika" title="Website Dialogika">' + icon("person") + "</a>" +
+      '<button class="dlg-circle" type="button" aria-label="Akun" title="Akun">' + icon("person") + "</button>" +
+      '<a class="dlg-circle" href="' + url("admin/index.html") + '" aria-label="Tulis Artikel" title="Tulis Artikel">' + WRITE_SVG + "</a>" +
       '<a class="dlg-btn-wa" href="' + WA_URL + '" target="_blank" rel="noopener noreferrer">' + WA_SVG + "<span>Konsultasi</span></a>" +
       '<button class="dlg-circle dlg-burger" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="dlg-drawer">' + icon("menu") + "</button>" +
       "</div>" +

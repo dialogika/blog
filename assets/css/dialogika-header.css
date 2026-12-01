@@ -173,6 +173,7 @@ dialogika-header {
 }
 .dlg-circle:hover { background: var(--dlg-container); color: var(--dlg-primary); }
 .dlg-circle .dlg-icon { font-size: 19px; }
+.dlg-circle svg { width: 18px; height: 18px; display: block; }
 .dlg-circle__dot {
   position: absolute;
   top: 8px;
@@ -603,6 +604,10 @@ html.dlg-lock body { overflow: hidden; }
 html:has(dialogika-header),
 body:has(dialogika-header) { height: auto; min-height: 100%; }
 
-/* Anchor (#daftar-isi, dsb.) tidak tertutup header sticky */
-html:has(dialogika-header) { scroll-padding-top: 92px; }
-@media (min-width: 1024px) { html:has(dialogika-header) { scroll-padding-top: 156px; } }
+/* Anchor (#daftar-isi, dsb.) tidak tertutup header sticky.
+   Pakai scroll-margin-top di target (bukan scroll-padding-top di html) agar
+   mengetik di search bar header sticky tidak memicu browser scroll ke atas. */
+:where(html:has(dialogika-header)) :where([id]) { scroll-margin-top: 92px; }
+@media (min-width: 1024px) { :where(html:has(dialogika-header)) :where([id]) { scroll-margin-top: 156px; } }
+dialogika-header,
+dialogika-header * { scroll-margin-top: 0; }

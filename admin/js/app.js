@@ -170,6 +170,75 @@
   }
 
   /**
+   * Validasi form, muat template, dan hasilkan HTML artikel lengkap.
+   * Dipakai bersama oleh tombol Generate HTML dan Publish ke Firebase.
+   */
+  function generateFromForm() {
+    var data = collectFormData();
+    if (!data) {
+      return Promise.reject(new Error("Validasi form gagal. Periksa kembali field wajib."));
+    }
+
+    var slug = data.SLUG;
+
+    return TemplateProcessor.load().then(function (template) {
+      generatedHtml = TemplateProcessor.process(template, data);
+      lastData = data;
+
+      /* Enable download button */
+      var downloadBtn = document.getElementById("btn-download");
+      if (downloadBtn) {
+        downloadBtn.disabled = false;
+        downloadBtn.classList.remove("btn-secondary");
+        downloadBtn.classList.add("btn-success");
+        downloadBtn.setAttribute("data-slug", slug);
+      }
+
+      /* Enable preview button */
+      var previewBtn = document.getElementById("btn-preview");
+      if (previewBtn) {
+        previewBtn.disabled = false;
+        previewBtn.classList.remove("btn-secondary");
+        previewBtn.classList.add("btn-info");
+      }
+
+      /* Aktifkan download articles.json + tampilkan langkah publish */
+      var jsonBtn = document.getElementById("btn-download-json");
+      if (jsonBtn) {
+        jsonBtn.disabled = false;
+        jsonBtn.classList.remove("btn-secondary");
+        jsonBtn.classList.add("btn-warning");
+      }
+      showPublishSteps(lastEntry);
+
+      /* Publish button aktif jika Firebase sudah dikonfigurasi */
+      var publishBtn = document.getElementById("btn-publish");
+      if (publishBtn && window.BlogDB && BlogDB.isConfigured() && BlogDB.getCurrentUser()) {
+        publishBtn.disabled = false;
+      }
+
+      /* Beri tahu modul lain (admin-publish) */
+      document.dispatchEvent(
+        new CustomEvent("blog:generated", {
+          detail: { slug: slug, data: data },
+        })
+      );
+
+      /* Show word count & read time */
+      var infoBox = document.getElementById("article-info");
+      if (infoBox) {
+        var wordCount = Utils.wordCount(data.ARTICLE_CONTENT);
+        var readTime = Utils.readingTime(data.ARTICLE_CONTENT);
+        infoBox.textContent =
+          wordCount + " kata · " + readTime + " menit baca";
+        infoBox.style.display = "block";
+      }
+
+      return { slug: slug, data: data, html: generatedHtml, entry: lastEntry };
+    });
+  }
+
+  /**
    * Initialize the application.
    */
   function init() {
@@ -225,84 +294,24 @@
     var generateBtn = document.getElementById("btn-generate");
     if (generateBtn) {
       generateBtn.addEventListener("click", function () {
-        var data = collectFormData();
-        if (!data) return;
-
-        var slug = data.SLUG;
-
-        /* Disable button and show loading */
         generateBtn.disabled = true;
         generateBtn.innerHTML =
           '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
 
-        TemplateProcessor.load()
-          .then(function (template) {
-            generatedHtml = TemplateProcessor.process(template, data);
-            lastData = data;
-
-            /* Enable download button */
-            var downloadBtn = document.getElementById("btn-download");
-            if (downloadBtn) {
-              downloadBtn.disabled = false;
-              downloadBtn.classList.remove("btn-secondary");
-              downloadBtn.classList.add("btn-success");
-            }
-
-            /* Enable preview button */
-            var previewBtn = document.getElementById("btn-preview");
-            if (previewBtn) {
-              previewBtn.disabled = false;
-              previewBtn.classList.remove("btn-secondary");
-              previewBtn.classList.add("btn-info");
-            }
-
-            /* Store slug for download */
-            if (downloadBtn) downloadBtn.setAttribute("data-slug", slug);
-
-            /* Aktifkan download articles.json + tampilkan langkah publish */
-            var jsonBtn = document.getElementById("btn-download-json");
-            if (jsonBtn) {
-              jsonBtn.disabled = false;
-              jsonBtn.classList.remove("btn-secondary");
-              jsonBtn.classList.add("btn-warning");
-            }
-            showPublishSteps(lastEntry);
-
-            /* Publish button menunggu hasil generate */
-            var publishBtn = document.getElementById("btn-publish");
-            if (publishBtn && window.BlogDB && BlogDB.isConfigured()) {
-              publishBtn.disabled = false;
-            }
-
-            /* Beri tahu modul lain (admin-publish) */
-            document.dispatchEvent(
-              new CustomEvent("blog:generated", {
-                detail: { slug: slug, data: data },
-              })
-            );
-
-            /* Show success alert */
+        generateFromForm()
+          .then(function (result) {
             var alertBox = document.getElementById("status-alert");
             if (alertBox) {
               alertBox.className = "alert alert-success mt-3";
               alertBox.innerHTML =
                 '<i class="bi bi-check-circle me-2"></i>HTML berhasil di-generate! <strong>' +
-                slug +
-                ".html</strong> siap di-download.";
+                result.slug +
+                ".html</strong> siap di-download atau dipublish ke Firebase.";
               alertBox.style.display = "block";
-            }
-
-            /* Show word count & read time */
-            var infoBox = document.getElementById("article-info");
-            if (infoBox) {
-              var wordCount = Utils.wordCount(data.ARTICLE_CONTENT);
-              var readTime = Utils.readingTime(data.ARTICLE_CONTENT);
-              infoBox.textContent =
-                wordCount + " kata · " + readTime + " menit baca";
-              infoBox.style.display = "block";
             }
           })
           .catch(function (err) {
+            if (err && err.message && err.message.indexOf("Validasi form gagal") === 0) return;
             var alertBox = document.getElementById("status-alert");
             if (alertBox) {
               alertBox.className = "alert alert-danger mt-3";
@@ -359,6 +368,7 @@
       return lastData;
     },
     collectFormData: collectFormData,
+    generateFromForm: generateFromForm,
   };
 
   /* Run on DOM ready */

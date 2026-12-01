@@ -212,8 +212,10 @@
   }
 
   function syncControls() {
-    if (els.search.value !== state.query) els.search.value = state.query;
-    els.searchField.classList.toggle("has-value", !!state.query);
+    if (document.activeElement !== els.search && els.search.value !== state.query) {
+      els.search.value = state.query;
+    }
+    els.searchField.classList.toggle("has-value", !!(els.search.value || state.query));
     els.sort.value = state.sort;
     Array.prototype.forEach.call(els.chips.querySelectorAll(".dlg-chip"), function (chip) {
       var on = chip.getAttribute("data-category") === state.category;
@@ -289,7 +291,9 @@
     els.searchField.classList.toggle("has-value", !!els.search.value);
     clearTimeout(typingTimer);
     typingTimer = setTimeout(function () {
-      state.query = els.search.value.trim();
+      var nextQuery = els.search.value.trim();
+      if (nextQuery === state.query) return;
+      state.query = nextQuery;
       state.page = 1;
       render(false);
     }, 180);

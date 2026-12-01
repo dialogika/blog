@@ -107,6 +107,7 @@ function buildArticles() {
       slug,
       title: entry.title || meta.title || slug,
       date: entry.date || "",
+      ...(entry.updated ? { updated: entry.updated } : {}),
       keywords: entry.keywords || meta.keywords || "",
       excerpt: entry.excerpt || meta.description || "",
       image: entry.image || meta.image || "",

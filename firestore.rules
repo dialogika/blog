@@ -100,17 +100,53 @@ service cloud.firestore {
     match /articles/{slug} {
       allow read: if (resource != null && resource.data.status == 'published')
         || isStaff()
-        || (isContributor() && resource != null && resource.data.authorUid == request.auth.uid);
+        || (isContributor() && resource != null && resource.data.authorUid == request.auth.uid)
+        || (signedIn() && resource != null && resource.data.authorUid == request.auth.uid);
       allow create: if isStaff()
         || (isContributor()
           && request.resource.data.authorUid == request.auth.uid
-          && request.resource.data.status in ['draft', 'review']);
+          && request.resource.data.status in ['draft', 'review'])
+        || (signedIn()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review', 'published']);
       allow update: if isStaff()
         || (isContributor()
           && resource.data.authorUid == request.auth.uid
           && resource.data.status in ['draft', 'review', 'rejected']
           && request.resource.data.authorUid == request.auth.uid
-          && request.resource.data.status in ['draft', 'review']);
+          && request.resource.data.status in ['draft', 'review'])
+        || (signedIn()
+          && resource.data.authorUid == request.auth.uid
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review', 'published']);
+      allow delete: if isStaff()
+        || (isContributor() && resource.data.authorUid == request.auth.uid
+          && resource.data.status == 'draft');
+    }
+
+    // Indeks artikel ringan (tanpa HTML) agar beranda & arsip bisa memuat artikel baru dari Firestore.
+    match /article_index/{slug} {
+      allow read: if (resource != null && resource.data.status == 'published')
+        || isStaff()
+        || (isContributor() && resource != null && resource.data.authorUid == request.auth.uid)
+        || (signedIn() && resource != null && resource.data.authorUid == request.auth.uid);
+      allow create: if isStaff()
+        || (isContributor()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review'])
+        || (signedIn()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review', 'published']);
+      allow update: if isStaff()
+        || (isContributor()
+          && resource.data.authorUid == request.auth.uid
+          && resource.data.status in ['draft', 'review', 'rejected']
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review'])
+        || (signedIn()
+          && resource.data.authorUid == request.auth.uid
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status in ['draft', 'review', 'published']);
       allow delete: if isStaff()
         || (isContributor() && resource.data.authorUid == request.auth.uid
           && resource.data.status == 'draft');

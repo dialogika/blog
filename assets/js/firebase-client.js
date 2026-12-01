@@ -117,15 +117,18 @@
       slug: slug,
       title: data.title || "",
       date: data.date || data.publishedAtIso || "",
+      updated: data.updated || data.modifiedDate || "",
       keywords: data.keywords || "",
       excerpt: data.excerpt || data.metaDescription || "",
       image: data.image || data.featuredImage || "",
       category: data.category || "",
       author: data.author || "Dialogika",
       authorId: data.authorId || "",
+      authorUid: data.authorUid || "",
       status: data.status || "published",
       html: data.html || "",
       url: "https://www.dialogika.co/blog/" + slug,
+      fromFirestore: true,
       createdAt: toMillis(data.createdAt),
       updatedAt: toMillis(data.updatedAt),
     };
@@ -133,9 +136,16 @@
 
   function sortByDateDesc(list) {
     return list.sort(function (a, b) {
-      var da = new Date(a.date).getTime() || a.updatedAt || 0;
-      var db = new Date(b.date).getTime() || b.updatedAt || 0;
-      return db - da;
+      var ca = a.createdAt || 0;
+      var cb = b.createdAt || 0;
+      var da = new Date(a.date).getTime() || 0;
+      var db = new Date(b.date).getTime() || 0;
+      var primaryA = ca || da || a.updatedAt || 0;
+      var primaryB = cb || db || b.updatedAt || 0;
+      if (primaryB !== primaryA) return primaryB - primaryA;
+      if (cb !== ca) return cb - ca;
+      if (db !== da) return db - da;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
   }
 
@@ -188,6 +198,58 @@
         });
     },
 
+    /** Ambil indeks artikel ringan (tanpa HTML) dari koleksi `article_index`. */
+    loadArticleIndex: function (options) {
+      options = options || {};
+      return ready()
+        .then(function (s) {
+          var query = s.db.collection("article_index");
+          if (!options.includeDrafts) {
+            query = query.where("status", "==", "published");
+          }
+          return query.get();
+        })
+        .then(function (snapshot) {
+          var list = [];
+          snapshot.forEach(function (doc) {
+            var article = docToArticle(doc.id, doc.data());
+            if (article.status === "published" || options.includeDrafts) {
+              list.push(article);
+            }
+          });
+          return sortByDateDesc(list);
+        });
+    },
+
+    /**
+     * Ambil artikel terbaru yang dibuat dari koleksi `articles` (cadangan jika
+     * `article_index` masih kosong atau rules baru belum di-deploy).
+     */
+    loadLatestFromArticles: function (limitCount) {
+      var max = limitCount || 12;
+      return ready().then(function (s) {
+        var base = s.db.collection("articles").where("status", "==", "published");
+        return base
+          .orderBy("createdAt", "desc")
+          .limit(max)
+          .get()
+          .catch(function () {
+            return base.get();
+          })
+          .then(function (snapshot) {
+            var list = [];
+            snapshot.forEach(function (doc) {
+              var article = docToArticle(doc.id, doc.data());
+              article.html = "";
+              if (article.status === "published") {
+                list.push(article);
+              }
+            });
+            return sortByDateDesc(list).slice(0, max);
+          });
+      });
+    },
+
     /** Ambil satu artikel berdasarkan slug (id dokumen = slug). */
     loadArticle: function (slug) {
       if (!slug) return Promise.reject(new Error("Slug artikel kosong."));
@@ -201,13 +263,17 @@
         });
     },
 
-    /** Simpan / update artikel. Mengembalikan slug. */
+    /** Simpan / update artikel (plus indeks ringan di `article_index`). Mengembalikan slug. */
     publishArticle: function (article) {
       if (!article || !article.slug) {
         return Promise.reject(new Error("Artikel harus punya slug."));
       }
       return ready().then(function (s) {
-        var payload = {
+        var uid = article.authorUid || (s.auth.currentUser ? s.auth.currentUser.uid : "");
+        var validStatus = ["draft", "review", "published"].indexOf(article.status) !== -1
+          ? article.status
+          : "published";
+        var indexPayload = {
           slug: article.slug,
           title: article.title || "",
           date: article.date || "",
@@ -217,20 +283,36 @@
           category: article.category || "",
           author: article.author || "Dialogika",
           authorId: article.authorId || "",
+          authorUid: uid,
+          status: validStatus,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+        if (article.updated) {
+          indexPayload.updated = article.updated;
+        }
+        if (Array.isArray(article.tags)) {
+          indexPayload.tags = article.tags;
+        }
+        if (!article.createdAt) {
+          indexPayload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        }
+        var payload = Object.assign({}, indexPayload, {
           metaDescription: article.metaDescription || "",
           metaKeywords: article.metaKeywords || "",
           cheatsheetUrl: article.cheatsheetUrl || "",
-          status: article.status === "draft" ? "draft" : "published",
           html: article.html || "",
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        };
-        if (!article.createdAt) {
-          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-        }
+        });
         return s.db
           .collection("articles")
           .doc(article.slug)
           .set(payload, { merge: true })
+          .then(function () {
+            return s.db
+              .collection("article_index")
+              .doc(article.slug)
+              .set(indexPayload, { merge: true })
+              .catch(function () {});
+          })
           .then(function () {
             return article.slug;
           });
@@ -238,47 +320,60 @@
     },
 
     updateArticleStatus: function (slug, status) {
+      var nextStatus = ["draft", "review", "published"].indexOf(status) !== -1
+        ? status
+        : "published";
       return ready().then(function (s) {
-        return s.db.collection("articles").doc(String(slug)).set(
-          {
-            status: status === "draft" ? "draft" : "published",
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-          },
-          { merge: true }
-        );
+        var update = {
+          status: nextStatus,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+        return s.db.collection("articles").doc(String(slug)).set(update, { merge: true })
+          .then(function () {
+            return s.db.collection("article_index").doc(String(slug)).set(update, { merge: true })
+              .catch(function () {});
+          });
       });
     },
 
     deleteArticle: function (slug) {
       return ready().then(function (s) {
-        return s.db.collection("articles").doc(String(slug)).delete();
+        return s.db.collection("articles").doc(String(slug)).delete()
+          .then(function () {
+            return s.db.collection("article_index").doc(String(slug)).delete()
+              .catch(function () {});
+          });
       });
     },
 
-    /** Daftar penulis dari koleksi `authors`. */
+    /** Daftar penulis dari koleksi `authors` (fallback ke `author_profiles` untuk contributor). */
     loadAuthors: function () {
-      return ready()
-        .then(function (s) {
-          return s.db.collection("authors").get();
-        })
-        .then(function (snapshot) {
-          var list = [];
-          snapshot.forEach(function (doc) {
-            var data = doc.data() || {};
-            list.push({
-              id: doc.id,
-              name: data.name || "",
-              email: data.email || "",
-              role: data.role || "Penulis",
-              bio: data.bio || "",
-              photoURL: data.photoURL || "",
-              active: data.active !== false,
-            });
-          });
-          return list.sort(function (a, b) {
-            return a.name.localeCompare(b.name);
+      function mapSnap(snapshot) {
+        var list = [];
+        snapshot.forEach(function (doc) {
+          var data = doc.data() || {};
+          list.push({
+            id: doc.id,
+            name: data.name || "",
+            email: data.email || "",
+            role: data.role || "Penulis",
+            bio: data.bio || "",
+            photoURL: data.photoURL || "",
+            active: data.active !== false,
           });
         });
+        return list.sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+      }
+      return ready()
+        .then(function (s) {
+          return s.db.collection("authors").get()
+            .catch(function () {
+              return s.db.collection("author_profiles").get();
+            });
+        })
+        .then(mapSnap);
     },
 
     saveAuthor: function (author) {

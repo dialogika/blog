@@ -324,9 +324,10 @@
     <nav class="admin-navbar">
       <div class="container">
         <div class="d-flex justify-content-between align-items-center">
-          <a class="brand" href="#">Dialogika <span>Blog Generator</span></a>
+          <a class="brand" href="../index.html">Dialogika <span>Blog Generator</span></a>
           <div class="d-flex align-items-center gap-3">
             <span id="article-info"></span>
+            <a class="admin-nav-link" href="../index.html">Beranda</a>
             <a class="admin-nav-link" href="articles.html">Kelola Artikel</a>
             <a class="admin-nav-link" href="authors.html">Penulis</a>
             <span id="auth-user" class="admin-auth-label"></span>
@@ -484,7 +485,7 @@
                   accept="image/*"
                 />
                 <div class="form-text">
-                  Pilih gambar untuk menyiapkan path di repo (<code>assets/pictures/{slug}/</code>), atau isi URL manual.
+                  Pilih file untuk upload ke Firebase Storage, atau isi URL manual.
                   Alt text otomatis mengikuti judul artikel.
                 </div>
                 <div id="image-upload-status" class="small mt-1"></div>
@@ -639,23 +640,19 @@
           <h6><i class="bi bi-list-check me-2"></i>Langkah publish artikel</h6>
           <ol>
             <li>
-              <strong>Cara utama (disarankan untuk SEO):</strong> klik <strong>Download HTML</strong>, simpan
-              di <strong>root repo</strong> sebagai <code><span class="js-slug">slug</span>.html</code>
-              (sejajar dengan <code>index.html</code>). URL-nya nanti
-              <code>www.dialogika.co/blog/<span class="js-slug">slug</span></code>.
+              <strong>Cara cepat:</strong> klik <strong>Publish ke Firebase</strong>
+              (perlu login). Artikel langsung tersimpan di Firebase dan muncul di website.
             </li>
             <li>
-              <strong>Publish ke Firebase</strong> (perlu login) menyimpan artikel ke database.
-              Tanpa file HTML di repo, artikel hanya tampil lewat halaman cadangan dan
-              <strong>kurang optimal untuk Google</strong>.
+              <strong>Cara statis (opsional untuk GitHub Pages):</strong> klik <strong>Download HTML</strong>,
+              simpan di <strong>root repo</strong> sebagai <code><span class="js-slug">slug</span>.html</code>.
+              URL-nya <code>www.dialogika.co/blog/<span class="js-slug">slug</span></code>.
             </li>
             <li>
               Lalu klik <strong>Download articles.json</strong> dan
-              <strong>timpa</strong> file <code>assets/data/articles.json</code>.
-              Tanpa langkah ini artikel statis tidak muncul di beranda, arsip,
-              halaman kategori, dan "Artikel Terkait".
+              <strong>timpa</strong> file <code>assets/data/articles.json</code> jika memakai mode statis.
             </li>
-            <li>Commit &amp; push file yang diunduh.</li>
+            <li>Commit &amp; push file yang diunduh (jika menggunakan cara statis).</li>
           </ol>
           <details>
             <summary>Lihat / salin entri articles.json</summary>

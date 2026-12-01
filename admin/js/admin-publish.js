@@ -47,15 +47,13 @@
     if (logoutBtn) logoutBtn.classList.toggle("d-none", !user);
 
     if (publishBtn) {
-      var canPublish = configured && Boolean(user) && Boolean(generated);
+      var canPublish = configured && Boolean(user);
       publishBtn.disabled = !canPublish;
       publishBtn.title = !configured
         ? "Firebase belum dikonfigurasi"
         : !user
           ? "Login dulu untuk publish"
-          : !generated
-            ? "Generate HTML dulu"
-            : "Simpan artikel ke Firestore";
+          : "Generate dan upload artikel langsung ke Firebase";
     }
   }
 
@@ -156,10 +154,7 @@
   }
 
   /**
-   * Gambar artikel disimpan di repo GitHub, bukan Firebase Storage:
-   *   assets/pictures/{slug-artikel}/{nama-file}
-   * Saat file dipilih, field URL diisi otomatis dengan URL publiknya,
-   * lalu penulis tinggal menaruh file di folder itu dan commit + push.
+   * Upload thumbnail langsung ke Firebase Storage lalu isi field URL otomatis.
    */
   function bindImageUpload() {
     var input = $("field-featured-image-file");
@@ -170,35 +165,40 @@
       var status = $("image-upload-status");
       if (!file) return;
 
-      var Config = window.BlogGenerator.Config;
-      var Utils = window.BlogGenerator.Utils;
-      var slug = Utils.slugify(rawValue("field-title"));
-      if (!slug) {
-        if (status) status.innerHTML = '<span class="text-danger">Isi judul artikel dulu supaya nama folder gambarnya jelas.</span>';
-        input.value = "";
+      if (!configured) {
+        if (status) status.innerHTML = '<span class="text-danger">Firebase belum dikonfigurasi.</span>';
+        return;
+      }
+      if (!currentUser) {
+        if (status) status.innerHTML = '<span class="text-danger">Login dulu untuk upload gambar.</span>';
         return;
       }
 
-      var dot = file.name.lastIndexOf(".");
-      var ext = dot > -1 ? file.name.slice(dot).toLowerCase() : "";
-      var base = Utils.slugify(dot > -1 ? file.name.slice(0, dot) : file.name) || "gambar";
-      var fileName = base + ext;
-      var repoPath = Config.picturesDir + slug + "/" + fileName;
-      var publicUrl = Config.assetsBaseUrl + repoPath;
-
-      var urlInput = $("field-featured-image");
-      if (urlInput) urlInput.value = publicUrl;
-
       if (status) {
-        var blobUrl = URL.createObjectURL(file);
         status.innerHTML =
-          '<div class="alert alert-info py-2 px-3 mb-0">' +
-            "URL sudah diisi. Agar gambar tampil, simpan file ini di repo GitHub:<br />" +
-            "<code>" + Utils.escapeHtml(repoPath) + "</code><br />" +
-            '<a href="' + blobUrl + '" download="' + Utils.escapeHtml(fileName) + '">Download file dengan nama yang benar</a>' +
-            " → taruh di folder <code>" + Utils.escapeHtml(Config.picturesDir + slug + "/") + "</code> → commit &amp; push." +
-          "</div>";
+          '<span class="text-primary"><span class="spinner-border spinner-border-sm me-1"></span>Mengupload…</span>';
       }
+
+      var slug = (window.BlogGenerator.Utils.slugify(rawValue("field-title")) || "artikel") + "-" + Date.now();
+      var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      var path = "articles/images/" + slug + "/" + safeName;
+
+      window.BlogDB.uploadFile(file, path)
+        .then(function (url) {
+          var urlInput = $("field-featured-image");
+          if (urlInput) urlInput.value = url;
+          if (status) {
+            status.innerHTML = '<span class="text-success">Gambar berhasil diupload ke Firebase Storage.</span>';
+          }
+        })
+        .catch(function (error) {
+          if (status) {
+            status.innerHTML =
+              '<span class="text-danger">Upload gagal: ' +
+              ((error && error.message) || "unknown error") +
+              "</span>";
+          }
+        });
     });
   }
 
@@ -213,13 +213,7 @@
 
     publishBtn.addEventListener("click", function () {
       var App = window.BlogGenerator.App;
-      var data = App && App.getLastData ? App.getLastData() : null;
-      var html = App && App.getGeneratedHtml ? App.getGeneratedHtml() : null;
 
-      if (!data || !html) {
-        showStatus("warning", "Klik <strong>Generate HTML</strong> dulu sebelum publish.");
-        return;
-      }
       if (!configured) {
         showStatus("warning", "Firebase belum dikonfigurasi. Isi <code>assets/js/firebase-config.js</code>.");
         return;
@@ -231,55 +225,73 @@
         return;
       }
 
-      var authorSelect = $("field-author");
-      var selectedOption =
-        authorSelect && authorSelect.options[authorSelect.selectedIndex];
-      var status = rawValue("field-status") || "published";
-
       var category = rawValue("field-category");
       if (!category) {
         showStatus("danger", "Kategori artikel wajib dipilih.");
         return;
       }
 
-      var payload = {
-        slug: data.SLUG,
-        title: rawValue("field-title"),
-        metaDescription: rawValue("field-meta-desc"),
-        metaKeywords: rawValue("field-meta-keywords"),
-        keywords: rawValue("field-meta-keywords"),
-        excerpt: rawValue("field-meta-desc") || data.ARTICLE_CONTENT.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220),
-        date: data.PUBLISHED_DATE_ISO || rawValue("field-date"),
-        image: rawValue("field-featured-image"),
-        category: category,
-        author: authorSelect ? authorSelect.value : "Dialogika",
-        authorId: selectedOption ? selectedOption.getAttribute("data-id") || "" : "",
-        cheatsheetUrl: rawValue("field-cheatsheet-pdf"),
-        status: status,
-        html: html,
-      };
-
       publishBtn.disabled = true;
       publishBtn.innerHTML =
         '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
 
-      window.BlogDB.publishArticle(payload)
-        .then(function (slug) {
+      var prepPromise = App && App.generateFromForm
+        ? App.generateFromForm()
+        : Promise.reject(new Error("Generator form belum siap."));
+
+      prepPromise
+        .then(function (result) {
+          var data = result.data;
+          var html = result.html;
+          var authorSelect = $("field-author");
+          var selectedOption =
+            authorSelect && authorSelect.options[authorSelect.selectedIndex];
+          var status = rawValue("field-status") || "published";
+          var tags =
+            window.BlogGenerator && window.BlogGenerator.TagManager
+              ? window.BlogGenerator.TagManager.getTags()
+              : [];
+
+          var payload = {
+            slug: data.SLUG,
+            title: rawValue("field-title"),
+            metaDescription: rawValue("field-meta-desc"),
+            metaKeywords: rawValue("field-meta-keywords"),
+            keywords: rawValue("field-meta-keywords"),
+            excerpt: rawValue("field-meta-desc") || data.ARTICLE_CONTENT.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220),
+            date: data.PUBLISHED_DATE_ISO || rawValue("field-date"),
+            image: rawValue("field-featured-image"),
+            category: category,
+            author: authorSelect ? authorSelect.value : "Dialogika",
+            authorId: selectedOption ? selectedOption.getAttribute("data-id") || "" : "",
+            authorUid: currentUser.uid,
+            tags: tags,
+            cheatsheetUrl: rawValue("field-cheatsheet-pdf"),
+            status: status,
+            html: html,
+          };
+
+          return window.BlogDB.publishArticle(payload).then(function (slug) {
+            return { slug: slug, status: status };
+          });
+        })
+        .then(function (res) {
           var link =
-            status === "published"
-              ? ' <a href="/blog/' + slug + '.html" target="_blank" class="alert-link">Lihat artikel →</a>'
+            res.status === "published"
+              ? ' <a href="../article.html?slug=' + encodeURIComponent(res.slug) + '" target="_blank" class="alert-link">Lihat artikel →</a>'
               : "";
           showStatus(
             "success",
             "<i class='bi bi-check-circle me-2'></i>Artikel <strong>" +
-              slug +
-              "</strong> tersimpan sebagai <strong>" +
-              status +
+              res.slug +
+              "</strong> tersimpan di Firebase sebagai <strong>" +
+              res.status +
               "</strong>." +
               link
           );
         })
         .catch(function (error) {
+          if (error && error.message && error.message.indexOf("Validasi form gagal") === 0) return;
           showStatus(
             "danger",
             "<i class='bi bi-exclamation-triangle me-2'></i>Gagal publish: " +

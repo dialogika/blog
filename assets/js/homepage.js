@@ -320,12 +320,60 @@
       .join("");
   }
 
+  function articleDateMs(article, field) {
+    var d = article && article[field] ? parseDate(article[field]) : null;
+    return d ? d.getTime() : 0;
+  }
+
+  function sortNewestCreated(articles) {
+    return (articles || []).slice().sort(function (a, b) {
+      var ca = Number(a && a.createdAt) || 0;
+      var cb = Number(b && b.createdAt) || 0;
+      var da = articleDateMs(a, "date");
+      var db = articleDateMs(b, "date");
+      var pa = ca || da || Number(a && a.updatedAt) || 0;
+      var pb = cb || db || Number(b && b.updatedAt) || 0;
+      if (pb !== pa) return pb - pa;
+      if (cb !== ca) return cb - ca;
+      if (db !== da) return db - da;
+      return (Number(b && b.updatedAt) || 0) - (Number(a && a.updatedAt) || 0);
+    });
+  }
+
+  function latestUpdateMs(article) {
+    if (!article) return 0;
+    var updatedFieldMs = articleDateMs(article, "updated");
+    var dateMs = articleDateMs(article, "date");
+    /* Abaikan updatedAt hasil import massal (artikel import tidak punya createdAt). */
+    var editorialMs = article.createdAt
+      ? Math.max(Number(article.updatedAt) || 0, Number(article.createdAt) || 0)
+      : 0;
+    return Math.max(updatedFieldMs, editorialMs, dateMs);
+  }
+
+  function sortLatestUpdated(articles) {
+    return (articles || []).slice().sort(function (a, b) {
+      var ua = latestUpdateMs(a);
+      var ub = latestUpdateMs(b);
+      if (ub !== ua) return ub - ua;
+      var fa = articleDateMs(a, "updated");
+      var fb = articleDateMs(b, "updated");
+      if (fb !== fa) return fb - fa;
+      return articleDateMs(b, "date") - articleDateMs(a, "date");
+    });
+  }
+
   function renderSidebar(articles) {
     var root = document.getElementById("latest-sidebar-list");
     if (!root) return;
-    root.innerHTML = articles
+    root.innerHTML = sortLatestUpdated(articles)
       .slice(0, 3)
       .map(function (article, index) {
+        var dateText = article.updated
+          ? "Diperbarui " + formatDate(article.updated)
+          : (article.createdAt && article.updatedAt && article.updatedAt > article.createdAt + 60000
+              ? "Diperbarui " + formatDate(new Date(article.updatedAt).toISOString())
+              : formatDate(article.date));
         return (
           '<a class="latest-item searchable-card flex items-center gap-3 py-2.5 border-b border-border-subtle/50 last:border-0 group" data-search="' +
           escapeHtml(getSearch(article)) +
@@ -344,7 +392,9 @@
           escapeHtml(getCategory(article)) +
           '</small><b class="font-heading text-[14px] leading-snug font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2">' +
           escapeHtml(article.title) +
-          "</b></span></a>"
+          '</b><span class="text-[11px] text-on-surface-variant truncate">' +
+          escapeHtml(dateText) +
+          "</span></span></a>"
         );
       })
       .join("");
@@ -353,9 +403,11 @@
   function renderRecent(articles) {
     var root = document.getElementById("recent-list");
     if (!root) return;
-    root.innerHTML = articles
+    root.innerHTML = sortNewestCreated(articles)
       .slice(0, 6)
       .map(function (article) {
+        var author = safeText(article.author, "Dialogika");
+        var dateLabel = formatDate(article.date);
         return (
           '<article class="recent-card searchable-card bg-surface-card rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 p-3 flex gap-3 group" data-search="' +
           escapeHtml(getSearch(article)) +
@@ -378,7 +430,11 @@
               "Temukan artikel terbaru dari Dialogika.",
             ),
           ) +
-          '</p><div class="post-meta mt-auto pt-1 flex items-center gap-2 text-label-meta text-on-surface-variant"><span>Dialogika</span><span>•</span><span>' +
+          '</p><div class="post-meta mt-auto pt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-label-meta text-on-surface-variant"><span>' +
+          escapeHtml(author) +
+          "</span><span>•</span><span>" +
+          escapeHtml(dateLabel) +
+          "</span><span>•</span><span>" +
           escapeHtml(estimateReadTime(article)) +
           "</span></div></div></article>"
         );
