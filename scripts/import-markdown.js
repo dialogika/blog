@@ -204,8 +204,10 @@ if (!rawTitle) fail("judul tidak ditemukan (frontmatter title atau # Judul).");
 const title = noColon(rawTitle);
 if (title !== rawTitle) warnings.push(`Judul diubah tanpa titik dua: "${title}"`);
 // Mode upgrade: artikel lama ditulis ulang (mis. ada penelitian baru) di URL yang sama.
-const upgradeOf = slugify(opt("upgrade") || fm.upgrade_of || "");
-const oldEntry = upgradeOf ? articles.find((a) => a.slug === upgradeOf) : null;
+// Slug lama dicocokkan apa adanya dulu (slug lama bisa berisi "---" yang akan hilang bila di-slugify).
+const upgradeRaw = String(opt("upgrade") || fm.upgrade_of || "").trim().toLowerCase();
+const oldEntry = upgradeRaw ? (articles.find((a) => a.slug === upgradeRaw) || articles.find((a) => a.slug === slugify(upgradeRaw))) : null;
+const upgradeOf = oldEntry ? oldEntry.slug : slugify(upgradeRaw);
 if (upgradeOf && !oldEntry) fail(`--upgrade: artikel "${upgradeOf}" tidak ada di articles.json.`);
 const slug = upgradeOf || slugify(opt("slug") || fm.slug || fm.primary_keyword || rawTitle);
 // Aturan slug (artikel baru saja; slug lama tidak pernah diubah supaya link tidak putus)
