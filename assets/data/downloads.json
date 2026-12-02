@@ -46,5 +46,13 @@
     "file": "assets/files/cara-agar-tidak-grogi-saat-ijab-kabul/cheatsheet-ijab-kabul.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengatasi-demotivasi": {
+    "id": "cara-mengatasi-demotivasi-cheatsheet-demotivasi",
+    "title": "Cheatsheet Bangkit dari Demotivasi",
+    "description": "Cek 5 sumber demotivasi, langkah 5 menit, contoh kalimat, dan rencana jika-maka dalam satu pegangan.",
+    "file": "assets/files/cara-mengatasi-demotivasi/cheatsheet-demotivasi.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
