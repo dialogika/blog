@@ -62,5 +62,13 @@
     "file": "assets/files/cara-meningkatkan-kemampuan-komunikasi/workbook-latihan-komunikasi.pdf",
     "type": "PDF",
     "active": true
+  },
+  "teknik-storytelling-dalam-public-speaking-yang-bikin-audiens-terpukau": {
+    "id": "teknik-storytelling-dalam-public-speaking-yang-bikin-audiens-terpukau-workbook-storytelling-public-speaking",
+    "title": "Workbook Storytelling 90 Detik",
+    "description": "Workbook 3 halaman untuk mengisi bank cerita, menyusun rangka 4 bagian, menulis pembuka dan penutup, lalu mencatat latihan rekamanmu.",
+    "file": "assets/files/teknik-storytelling-dalam-public-speaking-yang-bikin-audiens-terpukau/workbook-storytelling-public-speaking.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
