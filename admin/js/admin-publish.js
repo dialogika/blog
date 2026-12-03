@@ -57,13 +57,13 @@
     }
   }
 
-  function loadAuthorsIntoSelect() {
+  function loadAuthorsIntoSelect(selectName) {
     var select = $("field-author");
-    if (!select || !currentUser) return;
+    if (!select || !currentUser) return Promise.resolve();
 
-    window.BlogDB.loadAuthors()
+    return window.BlogDB.loadAuthors()
       .then(function (authors) {
-        var previous = select.value;
+        var previous = selectName || select.value;
         var email = (currentUser && currentUser.email || "").toLowerCase();
         var ownAuthor = authors.filter(function (a) {
           return a.email && a.email.toLowerCase() === email;
@@ -92,6 +92,113 @@
       .catch(function () {
         /* Diamkan: dropdown tetap berisi default Dialogika. */
       });
+  }
+
+  function bindQuickAuthor() {
+    var addBtn = $("btn-add-author");
+    var refreshBtn = $("btn-refresh-authors");
+    var form = $("quick-author-form");
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", function () {
+        if (!currentUser) {
+          var loginEl = $("loginModal");
+          if (loginEl && window.bootstrap) new bootstrap.Modal(loginEl).show();
+          return;
+        }
+        refreshBtn.disabled = true;
+        loadAuthorsIntoSelect().finally(function () {
+          refreshBtn.disabled = false;
+        });
+      });
+    }
+
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        if (!configured) {
+          showStatus("warning", "Firebase belum dikonfigurasi. Isi <code>assets/js/firebase-config.js</code>.");
+          return;
+        }
+        if (!currentUser) {
+          showStatus("warning", "Login dulu untuk menambahkan author baru.");
+          var loginEl = $("loginModal");
+          if (loginEl && window.bootstrap) new bootstrap.Modal(loginEl).show();
+          return;
+        }
+        var modalEl = $("addAuthorModal");
+        if (modalEl && window.bootstrap) {
+          var errBox = $("quick-author-error");
+          if (errBox) errBox.textContent = "";
+          new bootstrap.Modal(modalEl).show();
+        }
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var errorBox = $("quick-author-error");
+        var submitBtn = $("quick-author-submit");
+        if (errorBox) errorBox.textContent = "";
+
+        var name = rawValue("quick-author-name");
+        if (!name) {
+          if (errorBox) errorBox.textContent = "Nama author wajib diisi.";
+          return;
+        }
+
+        var payload = {
+          name: name,
+          email: rawValue("quick-author-email"),
+          role: rawValue("quick-author-role") || "Penulis",
+          photoURL: rawValue("quick-author-photo"),
+          bio: rawValue("quick-author-bio"),
+          active: true,
+        };
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+        }
+
+        window.BlogDB.saveAuthor(payload)
+          .then(function () {
+            return loadAuthorsIntoSelect(payload.name);
+          })
+          .then(function () {
+            var modalEl = $("addAuthorModal");
+            if (modalEl && window.bootstrap) {
+              var modal = bootstrap.Modal.getInstance(modalEl);
+              if (modal) modal.hide();
+            }
+            form.reset();
+            showStatus(
+              "success",
+              "<i class='bi bi-person-check me-2'></i>Author <strong>" +
+                payload.name.replace(/[<>&"']/g, "") +
+                "</strong> ditambahkan ke database dan dipilih."
+            );
+          })
+          .catch(function (error) {
+            if (errorBox) {
+              errorBox.textContent =
+                (error && error.message) || "Gagal menyimpan author.";
+            }
+          })
+          .finally(function () {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML =
+                '<i class="bi bi-check-lg me-1"></i>Simpan Author';
+            }
+          });
+      });
+    }
+
+    window.addEventListener("focus", function () {
+      if (currentUser) loadAuthorsIntoSelect();
+    });
   }
 
   function bindLogin() {
@@ -327,6 +434,7 @@
     }
 
     bindLogin();
+    bindQuickAuthor();
     bindImageUpload();
     bindPublish();
 

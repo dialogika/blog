@@ -448,12 +448,30 @@
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label" for="field-author">Author</label>
-                <select class="form-select" id="field-author">
-                  <option value="Dialogika" data-id="">Dialogika</option>
-                </select>
+                <div class="input-group">
+                  <select class="form-select" id="field-author">
+                    <option value="Dialogika" data-id="">Dialogika</option>
+                  </select>
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    id="btn-refresh-authors"
+                    title="Muat ulang daftar author"
+                  >
+                    <i class="bi bi-arrow-clockwise"></i>
+                  </button>
+                  <button
+                    class="btn btn-outline-primary"
+                    type="button"
+                    id="btn-add-author"
+                    title="Tambah author baru ke database"
+                  >
+                    <i class="bi bi-person-plus me-1"></i>Tambah
+                  </button>
+                </div>
                 <div class="form-text">
                   Daftar penulis diambil dari database.
-                  <a href="authors.html" target="_blank">Kelola penulis</a>.
+                  <a href="authors.html" target="_blank">Kelola semua penulis</a>.
                 </div>
               </div>
               <div class="col-md-6">
@@ -751,6 +769,90 @@
               </button>
               <button type="submit" class="btn btn-primary" id="login-submit">
                 <i class="bi bi-box-arrow-in-right me-1"></i>Login
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ADD AUTHOR MODAL ========== -->
+    <div class="modal fade" id="addAuthorModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <form id="quick-author-form">
+            <div class="modal-header">
+              <h5 class="modal-title">
+                <i class="bi bi-person-plus me-2"></i>Tambah Author Baru
+              </h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label" for="quick-author-name">Nama *</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="quick-author-name"
+                  placeholder="Nama lengkap penulis"
+                  required
+                />
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="quick-author-email">Email</label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="quick-author-email"
+                    placeholder="penulis@dialogika.co"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="quick-author-role">Jabatan / Peran</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="quick-author-role"
+                    placeholder="Penulis"
+                  />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="quick-author-photo">URL Foto</label>
+                <input
+                  type="url"
+                  class="form-control"
+                  id="quick-author-photo"
+                  placeholder="https://..."
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="quick-author-bio">Bio Singkat</label>
+                <textarea
+                  class="form-control"
+                  id="quick-author-bio"
+                  rows="2"
+                  placeholder="Deskripsi singkat penulis"
+                ></textarea>
+              </div>
+              <div id="quick-author-error" class="text-danger small"></div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Batal
+              </button>
+              <button type="submit" class="btn btn-primary" id="quick-author-submit">
+                <i class="bi bi-check-lg me-1"></i>Simpan Author
               </button>
             </div>
           </form>

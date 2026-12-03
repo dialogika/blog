@@ -129,7 +129,8 @@
       services.app = firebase.app();
       services.auth = firebase.auth();
       services.db = firebase.firestore();
-      services.storage = firebase.storage();
+      services.storage =
+        typeof firebase.storage === "function" ? firebase.storage() : null;
       return services;
     });
 
@@ -691,9 +692,24 @@
     uploadFile: function (file, path) {
       if (!file) return Promise.reject(new Error("File kosong."));
       return ready().then(function (s) {
-        var ref = s.storage.ref(path || "uploads/" + Date.now() + "-" + file.name);
-        return ref.put(file).then(function () {
-          return ref.getDownloadURL();
+        var ensureStorage = s.storage
+          ? Promise.resolve(s.storage)
+          : loadScript(
+              "https://www.gstatic.com/firebasejs/" +
+                SDK_VERSION +
+                "/firebase-storage-compat.js"
+            ).then(function () {
+              if (typeof firebase.storage !== "function") {
+                throw new Error("Firebase Storage SDK gagal dimuat.");
+              }
+              s.storage = firebase.storage();
+              return s.storage;
+            });
+        return ensureStorage.then(function (storage) {
+          var ref = storage.ref(path || "uploads/" + Date.now() + "-" + file.name);
+          return ref.put(file).then(function () {
+            return ref.getDownloadURL();
+          });
         });
       });
     },
