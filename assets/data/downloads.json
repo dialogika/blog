@@ -54,5 +54,13 @@
     "file": "assets/files/cara-mengatasi-demotivasi/cheatsheet-demotivasi.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-meningkatkan-kemampuan-komunikasi": {
+    "id": "cara-meningkatkan-kemampuan-komunikasi-workbook-latihan-komunikasi",
+    "title": "Workbook Latihan Komunikasi 4 Minggu",
+    "description": "Lembar latihan harian 4 minggu plus tabel untuk membandingkan rekaman Minggu 1 dan Minggu 4.",
+    "file": "assets/files/cara-meningkatkan-kemampuan-komunikasi/workbook-latihan-komunikasi.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
