@@ -78,5 +78,13 @@
     "file": "assets/files/cara-presentasi-kuliah-yang-baik/cheatsheet-presentasi-kuliah.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-introvert-berkomunikasi": {
+    "id": "cara-introvert-berkomunikasi-cheatsheet-introvert-berkomunikasi",
+    "title": "Cheatsheet Kalimat Siap Pakai untuk Introvert",
+    "description": "Pegangan 2 halaman berisi rumus obrolan, contoh kalimat untuk kelas, rapat, dan tongkrongan, dosis energi, serta latihan 7 hari.",
+    "file": "assets/files/cara-introvert-berkomunikasi/cheatsheet-introvert-berkomunikasi.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
