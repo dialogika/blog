@@ -70,5 +70,13 @@
     "file": "assets/files/teknik-storytelling-dalam-public-speaking-yang-bikin-audiens-terpukau/workbook-storytelling-public-speaking.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-presentasi-kuliah-yang-baik": {
+    "id": "cara-presentasi-kuliah-yang-baik-cheatsheet-presentasi-kuliah",
+    "title": "Cheatsheet Presentasi Kuliah Kelompok",
+    "description": "Pegangan 1 halaman berisi pembagian peran, kalimat moderator, transisi, dan cara menjawab pertanyaan dosen.",
+    "file": "assets/files/cara-presentasi-kuliah-yang-baik/cheatsheet-presentasi-kuliah.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
