@@ -86,5 +86,13 @@
     "file": "assets/files/cara-introvert-berkomunikasi/cheatsheet-introvert-berkomunikasi.pdf",
     "type": "PDF",
     "active": true
+  },
+  "membangun-relasi-sosial-melalui-skill-komunikasi-": {
+    "id": "membangun-relasi-sosial-melalui-skill-komunikasi--cheatsheet-membangun-relasi",
+    "title": "Cheatsheet Membangun Relasi dalam 3 Tahap",
+    "description": "Pegangan berisi rumus relasi, contoh kalimat kenalan, pertanyaan lanjutan, follow-up, dan latihan 7 hari.",
+    "file": "assets/files/membangun-relasi-sosial-melalui-skill-komunikasi-/cheatsheet-membangun-relasi.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
