@@ -10,6 +10,7 @@
     "seed:collections": "node scripts/seed-collections.js",
     "import:mongodb:dry": "node scripts/import-mongodb-to-firestore.js --dry-run",
     "create:author": "node scripts/create-author-account.js",
+    "create:authors": "node scripts/create-author-accounts.js",
     "deploy": "firebase deploy --only firestore",
     "deploy:rules": "firebase deploy --only firestore",
     "serve": "firebase emulators:start --only hosting",

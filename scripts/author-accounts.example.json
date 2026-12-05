@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Contoh Penulis Satu",
+    "email": "penulis.satu@dialogika.co",
+    "role": "Content Writer",
+    "access": "editor",
+    "photoURL": "",
+    "bio": "",
+    "password": ""
+  },
+  {
+    "name": "Contoh Penulis Dua",
+    "email": "penulis.dua@dialogika.co",
+    "role": "Penulis",
+    "access": "contributor"
+  }
+]
