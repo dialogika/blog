@@ -317,6 +317,12 @@
         font-size: 13px;
         font-weight: 600;
       }
+
+      /* ---- Login gate ---- */
+      #login-view {
+        max-width: 420px;
+        margin: 60px auto;
+      }
     </style>
   </head>
   <body>
@@ -332,15 +338,6 @@
             <a class="admin-nav-link" href="authors.html">Penulis</a>
             <span id="auth-user" class="admin-auth-label"></span>
             <button
-              class="btn btn-sm btn-outline-light"
-              id="btn-login"
-              type="button"
-              data-bs-toggle="modal"
-              data-bs-target="#loginModal"
-            >
-              <i class="bi bi-box-arrow-in-right me-1"></i>Login
-            </button>
-            <button
               class="btn btn-sm btn-outline-light d-none"
               id="btn-logout"
               type="button"
@@ -354,6 +351,46 @@
 
     <!-- Main Content -->
     <div class="container py-4">
+      <div id="auth-message" class="alert d-none"></div>
+
+      <!-- ========== AUTH LOADING ========== -->
+      <div id="auth-loading" class="text-center py-5 text-muted">
+        <div class="spinner-border text-primary mb-2" role="status"></div>
+        <div class="small">Memeriksa sesi login…</div>
+      </div>
+
+      <!-- ========== LOGIN VIEW ========== -->
+      <div id="login-view" class="section-card d-none">
+        <h5><i class="bi bi-shield-lock"></i> Login Admin Dialogika</h5>
+        <form id="login-form">
+          <div class="mb-3">
+            <label class="form-label" for="login-email">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              id="login-email"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="login-password">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="login-password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <div id="login-error" class="text-danger small mb-2"></div>
+          <button type="submit" class="btn btn-primary w-100" id="login-submit">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+          </button>
+        </form>
+      </div>
+
+      <div id="app-view" class="d-none">
       <div class="row">
         <div class="col-lg-8">
           <!-- ========== SECTION 1: SEO ========== -->
@@ -473,6 +510,7 @@
                   Daftar penulis diambil dari database.
                   <a href="authors.html" target="_blank">Kelola semua penulis</a>.
                 </div>
+                <div id="author-status" class="small mt-1"></div>
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="field-category">Category</label>
@@ -680,6 +718,7 @@
             </button>
           </details>
         </div>
+      </div>
     </div>
 
     <!-- ========== PREVIEW MODAL ========== -->
@@ -716,62 +755,6 @@
               <i class="bi bi-download me-2"></i>Download HTML
             </button>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== LOGIN MODAL ========== -->
-    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <form id="login-form">
-            <div class="modal-header">
-              <h5 class="modal-title">
-                <i class="bi bi-shield-lock me-2"></i>Login Admin Dialogika
-              </h5>
-              <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button>
-            </div>
-            <div class="modal-body">
-              <div class="mb-3">
-                <label class="form-label" for="login-email">Email</label>
-                <input
-                  type="email"
-                  class="form-control"
-                  id="login-email"
-                  autocomplete="username"
-                  required
-                />
-              </div>
-              <div class="mb-2">
-                <label class="form-label" for="login-password">Password</label>
-                <input
-                  type="password"
-                  class="form-control"
-                  id="login-password"
-                  autocomplete="current-password"
-                  required
-                />
-              </div>
-              <div id="login-error" class="text-danger small"></div>
-            </div>
-            <div class="modal-footer">
-              <button
-                type="button"
-                class="btn btn-secondary"
-                data-bs-dismiss="modal"
-              >
-                Batal
-              </button>
-              <button type="submit" class="btn btn-primary" id="login-submit">
-                <i class="bi bi-box-arrow-in-right me-1"></i>Login
-              </button>
-            </div>
-          </form>
         </div>
       </div>
     </div>

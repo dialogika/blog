@@ -94,28 +94,37 @@ async function main() {
   }
 
   const authorId = slugify(name) || user.uid;
-  await admin
-    .firestore()
-    .collection("authors")
-    .doc(authorId)
-    .set(
-      {
-        name,
-        email,
-        role,
-        bio: "",
-        photoURL: user.photoURL || "",
-        active: true,
-        uid: user.uid,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
+  const db = admin.firestore();
+  const publicProfile = {
+    name,
+    role,
+    bio: "",
+    photoURL: user.photoURL || "",
+    active: true,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
 
-  console.log(`Data penulis disimpan di authors/${authorId}.`);
+  await Promise.all([
+    db
+      .collection("authors")
+      .doc(authorId)
+      .set(
+        {
+          ...publicProfile,
+          email,
+          uid: user.uid,
+        },
+        { merge: true }
+      ),
+    db
+      .collection("author_profiles")
+      .doc(authorId)
+      .set(publicProfile, { merge: true }),
+  ]);
+
+  console.log(`Data penulis disimpan di authors/${authorId} & author_profiles/${authorId}.`);
 
   // Profil akses (role) — dipakai firestore.rules & storage.rules.
-  const db = admin.firestore();
   const userRef = db.collection("users").doc(user.uid);
   const existing = await userRef.get();
   let username = existing.exists ? existing.data().username : "";

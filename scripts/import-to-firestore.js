@@ -184,21 +184,24 @@ async function main() {
   }
 
   // Penulis default supaya dropdown di admin tidak kosong.
-  await db
-    .collection("authors")
-    .doc("dialogika")
-    .set(
-      {
-        name: "Dialogika",
-        email: "",
-        role: "Tim Dialogika",
-        bio: "Tim konten Dialogika.",
-        photoURL: "",
-        active: true,
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
+  const defaultProfile = {
+    name: "Dialogika",
+    role: "Tim Dialogika",
+    bio: "Tim konten Dialogika.",
+    photoURL: "",
+    active: true,
+    updatedAt: FieldValue.serverTimestamp(),
+  };
+  await Promise.all([
+    db
+      .collection("authors")
+      .doc("dialogika")
+      .set({ ...defaultProfile, email: "" }, { merge: true }),
+    db
+      .collection("author_profiles")
+      .doc("dialogika")
+      .set(defaultProfile, { merge: true }),
+  ]);
 
   console.log(`\nSelesai: ${written} artikel + 1 penulis default.`);
   console.log("Buka Firebase Console → Firestore → koleksi `articles` untuk memeriksa.");

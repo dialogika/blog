@@ -1,20 +1,25 @@
 /**
  * Dialogika Admin — Login + Publish ke Firebase
  * =============================================
- * Menambahkan alur "langsung upload" di atas generator HTML yang sudah ada:
- *   1. Login pakai akun Firebase Authentication (email/password).
- *   2. Pilih penulis dari koleksi `authors` di Firestore.
+ * Alur terhubung dengan Firebase Auth & Firestore:
+ *   1. Wajib login memakai akun Firebase Authentication (email/password) saat
+ *      Firebase terkonfigurasi.
+ *   2. Setelah login, daftar penulis dimuat dari koleksi `authors` (fallback
+ *      `author_profiles`) + profil akun `users/{uid}` agar nama penulis yang
+ *      login selalu muncul dan otomatis terpilih.
  *   3. Upload thumbnail ke Firebase Storage (opsional, bisa pakai URL).
- *   4. Klik "Publish ke Firebase" → artikel tersimpan di koleksi `articles`.
+ *   4. Klik "Publish ke Firebase" → artikel tersimpan di `articles` & `article_index`.
  *
- * Kalau Firebase belum dikonfigurasi, tombol publish dimatikan dan admin
- * tetap bisa memakai alur lama (Generate + Download HTML).
+ * Jika Firebase belum dikonfigurasi, halaman tetap terbuka dalam mode lokal
+ * (Generate + Download HTML / articles.json).
  */
 (function () {
   "use strict";
 
   var configured = window.BlogDB && window.BlogDB.isConfigured();
   var currentUser = null;
+  var currentProfile = null;
+  var hasUserSelectedAuthor = false;
   var generated = null;
 
   function $(id) {
@@ -26,6 +31,18 @@
     return el ? String(el.value || "").trim() : "";
   }
 
+  function escHtml(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      }[c];
+    });
+  }
+
   function showStatus(type, message, extraHtml) {
     var box = $("status-alert");
     if (!box) return;
@@ -34,17 +51,111 @@
     box.style.display = "block";
   }
 
-  function setAuthUi(user) {
+  function showAuthMessage(type, html) {
+    var box = $("auth-message");
+    if (!box) return;
+    box.className = "alert alert-" + type;
+    box.innerHTML = html;
+    box.classList.remove("d-none");
+  }
+
+  function clearAuthMessage() {
+    var box = $("auth-message");
+    if (!box) return;
+    box.classList.add("d-none");
+    box.innerHTML = "";
+  }
+
+  function setAuthorStatus(typeClass, text) {
+    var box = $("author-status");
+    if (!box) return;
+    if (!text) {
+      box.className = "small mt-1";
+      box.textContent = "";
+      return;
+    }
+    box.className = "small mt-1 " + (typeClass || "text-muted");
+    box.textContent = text;
+  }
+
+  function resolveLoginAuthorName(user, profile) {
+    var fromProfile = profile && String(profile.displayName || "").trim();
+    if (fromProfile) return fromProfile;
+    var fromAuth = user && String(user.displayName || "").trim();
+    if (fromAuth) return fromAuth;
+    var email = user && String(user.email || "").trim();
+    if (email && email.indexOf("@") !== -1) return email.split("@")[0];
+    return "";
+  }
+
+  function resetAuthorSelect() {
+    var select = $("field-author");
+    if (select) {
+      select.innerHTML = '<option value="Dialogika" data-id="">Dialogika</option>';
+      select.value = "Dialogika";
+    }
+    hasUserSelectedAuthor = false;
+    setAuthorStatus("", "");
+  }
+
+  function appendFallbackAuthorOption(select, fallbackName, profile) {
+    if (!select || !fallbackName || fallbackName.toLowerCase() === "dialogika") {
+      return false;
+    }
+    var existing = Array.prototype.slice
+      .call(select.options)
+      .filter(function (o) {
+        return o.value.toLowerCase() === fallbackName.toLowerCase();
+      })[0];
+    if (existing) return existing.value;
+
+    var opt = document.createElement("option");
+    opt.value = fallbackName;
+    opt.textContent =
+      fallbackName +
+      (profile && profile.role ? " — " + profile.role : " (Akun Login)");
+    opt.setAttribute("data-id", "");
+    select.appendChild(opt);
+    return fallbackName;
+  }
+
+  function setAuthUi(user, profile) {
     currentUser = user || null;
+    currentProfile = profile || null;
+
+    var loadingEl = $("auth-loading");
+    var loginView = $("login-view");
+    var appView = $("app-view");
     var label = $("auth-user");
-    var loginBtn = $("btn-login");
     var logoutBtn = $("btn-logout");
     var publishBtn = $("btn-publish");
 
-    if (label) label.textContent = user ? user.email : "";
+    if (loadingEl) loadingEl.classList.add("d-none");
 
-    if (loginBtn) loginBtn.classList.toggle("d-none", Boolean(user));
+    if (configured) {
+      if (loginView) loginView.classList.toggle("d-none", Boolean(user));
+      if (appView) appView.classList.toggle("d-none", !user);
+    } else {
+      if (loginView) loginView.classList.add("d-none");
+      if (appView) appView.classList.remove("d-none");
+    }
+
     if (logoutBtn) logoutBtn.classList.toggle("d-none", !user);
+
+    if (label) {
+      if (user) {
+        var displayName = resolveLoginAuthorName(user, profile);
+        var fullLabel =
+          displayName && displayName !== user.email
+            ? displayName + " (" + user.email + ")"
+            : user.email || "";
+        label.textContent = fullLabel;
+        label.title = fullLabel;
+      } else {
+        label.textContent = "";
+        label.title = "";
+      }
+    }
 
     if (publishBtn) {
       var canPublish = configured && Boolean(user);
@@ -55,57 +166,145 @@
           ? "Login dulu untuk publish"
           : "Generate dan upload artikel langsung ke Firebase";
     }
+
+    if (!user) {
+      resetAuthorSelect();
+    }
+  }
+
+  function isStaffProfile(profile) {
+    return Boolean(
+      profile &&
+        profile.status === "active" &&
+        (profile.role === "admin" || profile.role === "editor")
+    );
   }
 
   function loadAuthorsIntoSelect(selectName) {
     var select = $("field-author");
     if (!select || !currentUser) return Promise.resolve();
 
-    return window.BlogDB.loadAuthors()
-      .then(function (authors) {
-        var previous = selectName || select.value;
-        var email = (currentUser && currentUser.email || "").toLowerCase();
-        var ownAuthor = authors.filter(function (a) {
-          return a.email && a.email.toLowerCase() === email;
+    var previous = select.value;
+    var profilePromise = currentProfile
+      ? Promise.resolve(currentProfile)
+      : window.BlogDB.loadUserProfile(currentUser.uid);
+
+    return Promise.all([window.BlogDB.loadAuthors(), profilePromise])
+      .then(function (results) {
+        var authors = results[0] || [];
+        var profile = results[1] || null;
+        if (profile && !currentProfile) {
+          setAuthUi(currentUser, profile);
+        }
+
+        var activeAuthors = authors.filter(function (a) {
+          return a.active && a.name;
+        });
+        var email = (currentUser.email || "").toLowerCase();
+        var uid = currentUser.uid || "";
+        var fallbackName = resolveLoginAuthorName(currentUser, profile);
+
+        var ownAuthor = activeAuthors.filter(function (a) {
+          return (
+            (a.uid && a.uid === uid) ||
+            (a.email && a.email.toLowerCase() === email)
+          );
         })[0];
 
+        if (!ownAuthor && fallbackName) {
+          ownAuthor = activeAuthors.filter(function (a) {
+            return a.name.toLowerCase() === fallbackName.toLowerCase();
+          })[0];
+        }
+
         select.innerHTML = '<option value="Dialogika" data-id="">Dialogika</option>';
-        authors
-          .filter(function (a) { return a.active; })
-          .forEach(function (author) {
-            var opt = document.createElement("option");
-            opt.value = author.name;
-            opt.textContent = author.name + (author.role ? " — " + author.role : "");
-            opt.setAttribute("data-id", author.id);
-            select.appendChild(opt);
-          });
-        if (previous && previous !== "Dialogika") {
-          var match = Array.prototype.slice
-            .call(select.options)
-            .filter(function (o) { return o.value === previous; })[0];
-          if (match) select.value = previous;
-        } else if (ownAuthor) {
-          /* Login pakai email penulis → otomatis pilih namanya. */
+        activeAuthors.forEach(function (author) {
+          var opt = document.createElement("option");
+          opt.value = author.name;
+          opt.textContent = author.name + (author.role ? " — " + author.role : "");
+          opt.setAttribute("data-id", author.id);
+          select.appendChild(opt);
+        });
+
+        var addedFallback = "";
+        if (!ownAuthor && fallbackName) {
+          addedFallback = appendFallbackAuthorOption(select, fallbackName, profile);
+        }
+
+        var hasOption = function (val) {
+          return (
+            val &&
+            Array.prototype.slice
+              .call(select.options)
+              .some(function (o) {
+                return o.value === val;
+              })
+          );
+        };
+
+        if (selectName && hasOption(selectName)) {
+          select.value = selectName;
+          hasUserSelectedAuthor = true;
+        } else if (hasUserSelectedAuthor && hasOption(previous)) {
+          select.value = previous;
+        } else if (ownAuthor && hasOption(ownAuthor.name)) {
           select.value = ownAuthor.name;
+        } else if (addedFallback && hasOption(addedFallback)) {
+          select.value = addedFallback;
+        } else {
+          select.value = "Dialogika";
+        }
+
+        if (addedFallback) {
+          setAuthorStatus(
+            "text-warning",
+            'Nama "' +
+              addedFallback +
+              '" diambil dari profil akun login (belum terdaftar di daftar penulis).'
+          );
+        } else if (!isStaffProfile(profile)) {
+          setAuthorStatus(
+            "text-warning",
+            "Akun belum berstatus staff (admin/editor) di koleksi users; hanya profil penulis publik yang dapat diakses."
+          );
+        } else {
+          setAuthorStatus("", "");
         }
       })
-      .catch(function () {
-        /* Diamkan: dropdown tetap berisi default Dialogika. */
+      .catch(function (error) {
+        var fallbackName = resolveLoginAuthorName(currentUser, currentProfile);
+        select.innerHTML = '<option value="Dialogika" data-id="">Dialogika</option>';
+        var addedFallback = appendFallbackAuthorOption(
+          select,
+          fallbackName,
+          currentProfile
+        );
+        if (addedFallback) {
+          select.value = addedFallback;
+        }
+        setAuthorStatus(
+          "text-danger",
+          "Gagal memuat daftar penulis dari database: " +
+            ((error && error.message) || "unknown error")
+        );
       });
   }
 
   function bindQuickAuthor() {
+    var select = $("field-author");
     var addBtn = $("btn-add-author");
     var refreshBtn = $("btn-refresh-authors");
     var form = $("quick-author-form");
 
+    if (select) {
+      select.addEventListener("change", function () {
+        hasUserSelectedAuthor = true;
+      });
+    }
+
     if (refreshBtn) {
       refreshBtn.addEventListener("click", function () {
-        if (!currentUser) {
-          var loginEl = $("loginModal");
-          if (loginEl && window.bootstrap) new bootstrap.Modal(loginEl).show();
-          return;
-        }
+        if (!currentUser) return;
         refreshBtn.disabled = true;
         loadAuthorsIntoSelect().finally(function () {
           refreshBtn.disabled = false;
@@ -116,20 +315,18 @@
     if (addBtn) {
       addBtn.addEventListener("click", function () {
         if (!configured) {
-          showStatus("warning", "Firebase belum dikonfigurasi. Isi <code>assets/js/firebase-config.js</code>.");
+          showStatus(
+            "warning",
+            "Firebase belum dikonfigurasi. Isi <code>assets/js/firebase-config.js</code>."
+          );
           return;
         }
-        if (!currentUser) {
-          showStatus("warning", "Login dulu untuk menambahkan author baru.");
-          var loginEl = $("loginModal");
-          if (loginEl && window.bootstrap) new bootstrap.Modal(loginEl).show();
-          return;
-        }
+        if (!currentUser) return;
         var modalEl = $("addAuthorModal");
         if (modalEl && window.bootstrap) {
           var errBox = $("quick-author-error");
           if (errBox) errBox.textContent = "";
-          new bootstrap.Modal(modalEl).show();
+          bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
       });
     }
@@ -169,14 +366,13 @@
           .then(function () {
             var modalEl = $("addAuthorModal");
             if (modalEl && window.bootstrap) {
-              var modal = bootstrap.Modal.getInstance(modalEl);
-              if (modal) modal.hide();
+              bootstrap.Modal.getOrCreateInstance(modalEl).hide();
             }
             form.reset();
             showStatus(
               "success",
               "<i class='bi bi-person-check me-2'></i>Author <strong>" +
-                payload.name.replace(/[<>&"']/g, "") +
+                escHtml(payload.name) +
                 "</strong> ditambahkan ke database dan dipilih."
             );
           })
@@ -226,12 +422,8 @@
 
       window.BlogDB.signIn(email, password)
         .then(function () {
-          var modalEl = $("loginModal");
-          if (modalEl && window.bootstrap) {
-            var modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) modal.hide();
-          }
           form.reset();
+          clearAuthMessage();
         })
         .catch(function (error) {
           if (errorBox) {
@@ -253,9 +445,16 @@
     var logoutBtn = $("btn-logout");
     if (logoutBtn) {
       logoutBtn.addEventListener("click", function () {
-        window.BlogDB.signOut().then(function () {
-          showStatus("secondary", "Kamu sudah logout. Generate + Download tetap bisa dipakai.");
-        });
+        window.BlogDB.signOut()
+          .then(function () {
+            showAuthMessage("secondary", "Anda sudah logout.");
+          })
+          .catch(function (error) {
+            showAuthMessage(
+              "danger",
+              "Gagal logout: " + escHtml((error && error.message) || "unknown error")
+            );
+          });
       });
     }
   }
@@ -302,7 +501,7 @@
           if (status) {
             status.innerHTML =
               '<span class="text-danger">Upload gagal: ' +
-              ((error && error.message) || "unknown error") +
+              escHtml((error && error.message) || "unknown error") +
               "</span>";
           }
         });
@@ -315,7 +514,7 @@
 
     document.addEventListener("blog:generated", function (event) {
       generated = event.detail && event.detail.data;
-      setAuthUi(currentUser);
+      setAuthUi(currentUser, currentProfile);
     });
 
     publishBtn.addEventListener("click", function () {
@@ -327,8 +526,6 @@
       }
       if (!currentUser) {
         showStatus("warning", "Login dulu untuk publish artikel.");
-        var modalEl = $("loginModal");
-        if (modalEl && window.bootstrap) new bootstrap.Modal(modalEl).show();
         return;
       }
 
@@ -390,9 +587,9 @@
           showStatus(
             "success",
             "<i class='bi bi-check-circle me-2'></i>Artikel <strong>" +
-              res.slug +
+              escHtml(res.slug) +
               "</strong> tersimpan di Firebase sebagai <strong>" +
-              res.status +
+              escHtml(res.status) +
               "</strong>." +
               link
           );
@@ -402,7 +599,7 @@
           showStatus(
             "danger",
             "<i class='bi bi-exclamation-triangle me-2'></i>Gagal publish: " +
-              ((error && error.message) || "unknown error")
+              escHtml((error && error.message) || "unknown error")
           );
         })
         .finally(function () {
@@ -414,16 +611,8 @@
   }
 
   function init() {
-    setAuthUi(null);
-
     if (!configured) {
-      var publishBtn = $("btn-publish");
-      if (publishBtn) {
-        publishBtn.disabled = true;
-        publishBtn.title = "Firebase belum dikonfigurasi";
-      }
-      var loginBtn = $("btn-login");
-      if (loginBtn) loginBtn.classList.add("d-none");
+      setAuthUi(null, null);
       showStatus(
         "warning",
         "<i class='bi bi-info-circle me-2'></i><strong>Mode lokal:</strong> Firebase belum dikonfigurasi. " +
@@ -439,10 +628,31 @@
     bindPublish();
 
     window.BlogDB.onAuth(function (user) {
-      setAuthUi(user);
-      if (user) {
-        loadAuthorsIntoSelect();
+      if (!user) {
+        setAuthUi(null, null);
+        return;
       }
+      clearAuthMessage();
+      window.BlogDB.loadUserProfile(user.uid)
+        .then(function (profile) {
+          setAuthUi(user, profile);
+          return loadAuthorsIntoSelect();
+        })
+        .catch(function (error) {
+          setAuthUi(user, null);
+          showAuthMessage(
+            "warning",
+            "Login berhasil, tetapi gagal memuat profil akun: " +
+              escHtml((error && error.message) || "unknown error")
+          );
+          return loadAuthorsIntoSelect();
+        });
+    }).catch(function (error) {
+      setAuthUi(null, null);
+      showAuthMessage(
+        "danger",
+        "Firebase error: " + escHtml((error && error.message) || "gagal memuat Firebase.")
+      );
     });
   }
 

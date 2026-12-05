@@ -211,6 +211,36 @@
       return services.auth ? services.auth.currentUser : null;
     },
 
+    /** Ambil profil akses & displayName user dari `users/{uid}` (mengembalikan null jika tidak ada). */
+    loadUserProfile: function (uid) {
+      var targetUid =
+        uid ||
+        (services.auth && services.auth.currentUser
+          ? services.auth.currentUser.uid
+          : "");
+      if (!targetUid) return Promise.resolve(null);
+      return ready()
+        .then(function (s) {
+          return s.db.collection("users").doc(String(targetUid)).get();
+        })
+        .then(function (doc) {
+          if (!doc.exists) return null;
+          var d = doc.data() || {};
+          return {
+            uid: doc.id,
+            username: d.username || "",
+            displayName: d.displayName || "",
+            photoURL: d.photoURL || "",
+            bio: d.bio || "",
+            role: d.role || "",
+            status: d.status || "",
+          };
+        })
+        .catch(function () {
+          return null;
+        });
+    },
+
     /** Ambil semua artikel. Default hanya yang published. */
     loadArticles: function (options) {
       options = options || {};
@@ -388,10 +418,13 @@
         var list = [];
         snapshot.forEach(function (doc) {
           var data = doc.data() || {};
+          var name = String(data.name || data.displayName || "").trim();
+          if (!name) return;
           list.push({
             id: doc.id,
-            name: data.name || "",
+            name: name,
             email: data.email || "",
+            uid: data.uid || "",
             role: data.role || "Penulis",
             bio: data.bio || "",
             photoURL: data.photoURL || "",
