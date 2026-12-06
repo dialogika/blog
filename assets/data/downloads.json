@@ -110,5 +110,13 @@
     "file": "assets/files/cara-berdialog-yang-baik/cheatsheet-cara-berdialog.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-menjadi-host-live-yang-atraktif-jualan-auto-laris-manis": {
+    "id": "cara-menjadi-host-live-yang-atraktif-jualan-auto-laris-manis-cheatsheet-host-live",
+    "title": "Cheatsheet Host Live untuk Pemula",
+    "description": "Rumus satu putaran, bank topik dua jam, kalimat cepat per situasi, dan checklist live dalam satu pegangan.",
+    "file": "assets/files/cara-menjadi-host-live-yang-atraktif-jualan-auto-laris-manis/cheatsheet-host-live.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
