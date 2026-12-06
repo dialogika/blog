@@ -102,5 +102,13 @@
     "file": "assets/files/cara-mengatasi-anxiety-buat-hidupmu-lebih-tenang---eksposur/cheatsheet-anxiety.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-berdialog-yang-baik": {
+    "id": "cara-berdialog-yang-baik-cheatsheet-cara-berdialog",
+    "title": "Cheatsheet Cara Berdialog yang Baik",
+    "description": "6 langkah dan contoh kalimat siap pakai supaya obrolanmu tetap jadi dialog, bukan debat.",
+    "file": "assets/files/cara-berdialog-yang-baik/cheatsheet-cara-berdialog.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
