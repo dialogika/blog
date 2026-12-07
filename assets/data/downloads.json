@@ -118,5 +118,13 @@
     "file": "assets/files/cara-menjadi-host-live-yang-atraktif-jualan-auto-laris-manis/cheatsheet-host-live.pdf",
     "type": "PDF",
     "active": true
+  },
+  "pidato-kampanye-calon-ketua-osis": {
+    "id": "pidato-kampanye-calon-ketua-osis-cheatsheet-pidato-kampanye-osis",
+    "title": "Cheatsheet Pidato Kampanye Calon Ketua OSIS",
+    "description": "Pegangan cepat berisi struktur 5 bagian, contoh kalimat, rumus menjawab juri, dan rencana H-2 sampai hari H.",
+    "file": "assets/files/pidato-kampanye-calon-ketua-osis/cheatsheet-pidato-kampanye-osis.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
