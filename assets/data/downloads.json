@@ -126,5 +126,13 @@
     "file": "assets/files/pidato-kampanye-calon-ketua-osis/cheatsheet-pidato-kampanye-osis.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengungkapkan-perasaan-ke-pasangan": {
+    "id": "cara-mengungkapkan-perasaan-ke-pasangan-cheatsheet-mengungkapkan-perasaan",
+    "title": "Cheatsheet Cara Mengungkapkan Perasaan ke Pasangan",
+    "description": "Rumus soft startup, daftar kata perasaan, dan contoh kalimat siap pakai dalam satu lembar yang bisa kamu simpan di HP.",
+    "file": "assets/files/cara-mengungkapkan-perasaan-ke-pasangan/cheatsheet-mengungkapkan-perasaan.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
