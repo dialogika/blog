@@ -142,5 +142,13 @@
     "file": "assets/files/apa-penyebab-overthinking-bagaimana-cara-mengatasinya---psikologi-kognitif/workbook-overthinking.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-baikan-dengan-teman": {
+    "id": "cara-baikan-dengan-teman-cheatsheet-baikan-dengan-teman",
+    "title": "Cheatsheet Cara Baikan dengan Teman",
+    "description": "Rumus minta maaf, kalimat pembuka sesuai posisimu, dan contoh chat WA siap kirim dalam satu lembar.",
+    "file": "assets/files/cara-baikan-dengan-teman/cheatsheet-baikan-dengan-teman.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
