@@ -150,5 +150,13 @@
     "file": "assets/files/cara-baikan-dengan-teman/cheatsheet-baikan-dengan-teman.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengembangkan-diri-menjadi-lebih-baik": {
+    "id": "cara-mengembangkan-diri-menjadi-lebih-baik-workbook-mengembangkan-diri",
+    "title": "Workbook Mengembangkan Diri Mulai dari Satu Skill",
+    "description": "Isi audit 10 menit, rencana kalau-maka, refleksi harian, dan pelacak 4 minggu untuk skill pilihanmu.",
+    "file": "assets/files/cara-mengembangkan-diri-menjadi-lebih-baik/workbook-mengembangkan-diri.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
