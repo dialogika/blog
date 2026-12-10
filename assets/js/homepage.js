@@ -860,6 +860,279 @@
       .catch(function () {});
   }
 
+  /* ---------- Tampilan Mobile App Beranda (< 768px) — Desktop tidak tersentuh ---------- */
+  function initHomepageMobileAppShell() {
+    if (document.getElementById("mobile-home-bottom-nav")) return;
+
+    var SITE = "https://www.dialogika.co/";
+    var mainEl = document.getElementById("main-content") || document.querySelector("main");
+
+    // 1. Header Mobile + Announcement Banner
+    if (mainEl && !document.getElementById("mobile-home-header")) {
+      var headerHtml =
+        '<header id="mobile-home-header" class="md:hidden">' +
+          '<a href="#main-content" class="flex items-center" aria-label="Dialogika">' +
+            '<img src="assets/images/logo/logo.png" alt="Dialogika" class="h-6 w-auto object-contain" />' +
+          '</a>' +
+          '<div class="flex items-center gap-1">' +
+            '<button id="open-home-search-btn" type="button" aria-label="Cari artikel" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors">' +
+              '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>' +
+            '</button>' +
+            '<button id="open-home-notif-btn" type="button" aria-label="Notifikasi" aria-expanded="false" aria-controls="mobile-home-notif" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors">' +
+              '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>' +
+              '<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent-yellow" aria-hidden="true"></span>' +
+            '</button>' +
+            '<a href="https://wa.me/6285162992597" target="_blank" rel="noopener noreferrer" aria-label="Konsultasi" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors">' +
+              '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>' +
+            '</a>' +
+            '<button id="open-home-drawer-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-home-drawer" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary hover:bg-royal-blue-hover transition-colors">' +
+              '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>' +
+            '</button>' +
+          '</div>' +
+        '</header>';
+      mainEl.insertAdjacentHTML("beforebegin", headerHtml);
+
+      var bannerHtml =
+        '<a id="mobile-home-banner" href="https://www.dialogika.co/program/index.html" target="_blank" rel="noopener noreferrer" class="md:hidden">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
+            '<span class="material-symbols-outlined text-primary text-[18px] shrink-0" aria-hidden="true">campaign</span>' +
+            '<p class="text-label-meta font-semibold text-primary truncate">Kelas Public Speaking Dialogika • Batch Yogyakarta &amp; Bintaro Terbuka</p>' +
+          '</div>' +
+          '<span class="material-symbols-outlined text-primary text-[16px] shrink-0" aria-hidden="true">chevron_right</span>' +
+        '</a>';
+      mainEl.insertAdjacentHTML("afterbegin", bannerHtml);
+    }
+
+    // 2. Quick Jump Sheet, Bottom Nav, Notification Popover, Search Modal & Drawer
+    var overlayHtml =
+      '<div id="mobile-home-toc-backdrop" class="md:hidden hidden" aria-hidden="true"></div>' +
+      '<section id="mobile-home-toc-sheet" aria-label="Daftar Isi Beranda" class="md:hidden hidden flex-col gap-3">' +
+        '<div class="flex items-center justify-between pb-2 border-b border-border-subtle">' +
+          '<div class="flex items-center gap-2">' +
+            '<span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">format_list_bulleted</span>' +
+            '<h2 class="font-heading text-headline-sm font-bold text-on-surface">Jelajahi Bagian Beranda</h2>' +
+          '</div>' +
+          '<button id="close-home-toc" type="button" aria-label="Tutup daftar isi" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center">' +
+            '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>' +
+          '</button>' +
+        '</div>' +
+        '<nav class="flex flex-col gap-1">' +
+          '<a href="#featured-card" class="home-toc-link px-3 py-2 rounded-lg bg-royal-blue-subtle text-body-small font-bold text-primary">01. Artikel Terbaru</a>' +
+          '<a href="#categories" class="home-toc-link px-3 py-2 rounded-lg hover:bg-royal-blue-subtle text-body-small font-medium text-on-surface">02. Kategori Pilihan</a>' +
+          '<a href="#hero-post-list" class="home-toc-link px-3 py-2 rounded-lg hover:bg-royal-blue-subtle text-body-small font-medium text-on-surface">03. Popular Article</a>' +
+          '<a href="#trending" class="home-toc-link px-3 py-2 rounded-lg hover:bg-royal-blue-subtle text-body-small font-medium text-on-surface">04. Weekly Trending</a>' +
+          '<a href="#latest" class="home-toc-link px-3 py-2 rounded-lg hover:bg-royal-blue-subtle text-body-small font-medium text-on-surface">05. Insight Pilihan</a>' +
+        '</nav>' +
+      '</section>' +
+      '<nav id="mobile-home-bottom-nav" aria-label="Navigasi utama mobile" class="md:hidden">' +
+        '<ul class="grid grid-cols-5 items-center text-center">' +
+          '<li><a href="#main-content" aria-current="page" class="flex flex-col items-center justify-center py-1 gap-0.5 text-[11px] font-bold text-primary"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings:\'FILL\' 1;" aria-hidden="true">home</span><span>Beranda</span></a></li>' +
+          '<li><a href="#hero-post-list" class="flex flex-col items-center justify-center py-1 gap-0.5 text-[11px] font-semibold text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">article</span><span>Artikel</span></a></li>' +
+          '<li><button id="toggle-home-toc" type="button" aria-expanded="false" aria-controls="mobile-home-toc-sheet" class="w-full flex flex-col items-center justify-center py-1 gap-0.5 text-[11px] font-semibold text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">format_list_bulleted</span><span>Daftar Isi</span></button></li>' +
+          '<li><button id="home-bottom-search" type="button" class="w-full flex flex-col items-center justify-center py-1 gap-0.5 text-[11px] font-semibold text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span><span>Search</span></button></li>' +
+          '<li><a href="https://wa.me/6285162992597" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center py-1 gap-0.5 text-[11px] font-bold text-whatsapp"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings:\'FILL\' 1;" aria-hidden="true">chat</span><span>Konsultasi</span></a></li>' +
+        '</ul>' +
+      '</nav>' +
+      '<section id="mobile-home-notif" aria-label="Notifikasi Terbaru" class="md:hidden hidden flex-col gap-2">' +
+        '<div class="flex items-center justify-between pb-1 border-b border-border-subtle">' +
+          '<span class="font-heading text-headline-sm font-bold text-on-surface">Pembaruan Terbaru</span>' +
+          '<button id="close-home-notif-btn" type="button" aria-label="Tutup notifikasi" class="text-on-surface-variant hover:text-on-surface">' +
+            '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>' +
+          '</button>' +
+        '</div>' +
+        '<a href="#featured-card" class="home-notif-link p-2.5 rounded-lg bg-surface-container-low flex flex-col gap-0.5 hover:bg-royal-blue-subtle">' +
+          '<span class="text-label-meta font-bold text-primary">New Article</span>' +
+          '<span class="text-body-small text-on-surface">Baca artikel pilihan terbaru di Blog Dialogika</span>' +
+        '</a>' +
+        '<a href="' + SITE + 'program/" class="home-notif-link p-2.5 rounded-lg bg-surface-container-low flex flex-col gap-0.5 hover:bg-royal-blue-subtle">' +
+          '<span class="text-label-meta font-bold text-whatsapp">Batch Terbuka</span>' +
+          '<span class="text-body-small text-on-surface">Kelas Public Speaking Yogyakarta &amp; Bintaro</span>' +
+        '</a>' +
+      '</section>' +
+      '<div id="mobile-home-search-backdrop" class="md:hidden hidden" aria-hidden="true"></div>' +
+      '<section id="mobile-home-search-modal" aria-label="Cari di Blog Dialogika" class="md:hidden hidden flex-col gap-3">' +
+        '<div class="flex items-start justify-between gap-2">' +
+          '<div>' +
+            '<h2 class="font-heading text-headline-md font-bold text-on-surface">Cari di Blog Dialogika</h2>' +
+            '<p class="text-body-small text-on-surface-variant">Apa yang ingin kamu pelajari?</p>' +
+          '</div>' +
+          '<button id="close-home-search-btn" type="button" aria-label="Tutup pencarian" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">' +
+            '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>' +
+          '</button>' +
+        '</div>' +
+        '<form action="artikel/" method="get" class="relative">' +
+          '<label for="home-header-search-input" class="sr-only">Kata kunci artikel</label>' +
+          '<input id="home-header-search-input" name="q" type="search" placeholder="Kata kunci artikel..." class="w-full pl-3 pr-10 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant text-body-small text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />' +
+          '<button type="submit" aria-label="Cari" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary">' +
+            '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>' +
+          '</button>' +
+        '</form>' +
+        '<p class="text-label-meta text-on-surface-variant">Tekan Enter atau pilih topik populer:</p>' +
+        '<div class="flex flex-wrap gap-1.5">' +
+          '<a href="artikel/?q=Public+Speaking" class="home-search-chip px-3 py-1 rounded-full bg-royal-blue-subtle text-primary text-label-meta font-semibold">Public Speaking</a>' +
+          '<a href="artikel/?q=Communication" class="home-search-chip px-3 py-1 rounded-full bg-royal-blue-subtle text-primary text-label-meta font-semibold">Communication</a>' +
+          '<a href="artikel/?q=Interview" class="home-search-chip px-3 py-1 rounded-full bg-royal-blue-subtle text-primary text-label-meta font-semibold">Interview HRD</a>' +
+          '<a href="artikel/?q=Storytelling" class="home-search-chip px-3 py-1 rounded-full bg-royal-blue-subtle text-primary text-label-meta font-semibold">Storytelling</a>' +
+        '</div>' +
+      '</section>' +
+      '<div id="mobile-home-drawer-backdrop" class="md:hidden hidden" aria-hidden="true"></div>' +
+      '<aside id="mobile-home-drawer" aria-label="Menu navigasi Dialogika" class="md:hidden hidden flex-col">' +
+        '<div class="px-4 py-3 border-b border-border-subtle flex items-center justify-between">' +
+          '<div class="flex items-center">' +
+            '<img src="assets/images/logo/logo.png" alt="Dialogika" class="h-6 w-auto object-contain" />' +
+          '</div>' +
+          '<button id="close-home-drawer-btn" type="button" aria-label="Tutup menu" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center">' +
+            '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3">' +
+          '<button id="home-drawer-search-trigger" type="button" class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface-variant text-body-small flex items-center gap-2 text-left">' +
+            '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>' +
+            '<span>Cari artikel</span>' +
+          '</button>' +
+          '<nav class="flex flex-col gap-1">' +
+            '<a href="#main-content" class="home-drawer-link px-3 py-2 rounded-lg font-heading text-headline-sm font-semibold text-on-surface hover:bg-surface-container-low">Home</a>' +
+            '<div class="flex flex-col">' +
+              '<button type="button" data-home-accordion aria-expanded="false" class="w-full px-3 py-2 rounded-lg font-heading text-headline-sm font-semibold text-on-surface hover:bg-surface-container-low flex items-center justify-between">' +
+                '<span>Program</span><span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>' +
+              '</button>' +
+              '<div class="hidden pl-4 pr-2 py-1 flex-col gap-1 text-body-small text-on-surface-variant">' +
+                '<span class="font-heading text-label-meta font-bold text-primary pt-1">Online</span>' +
+                '<a href="' + SITE + 'program/basic-play.html" class="home-drawer-link py-1 hover:text-primary">Basic Play &amp; Basic Class</a>' +
+                '<a href="' + SITE + 'program/kids-play.html" class="home-drawer-link py-1 hover:text-primary">Kids Play &amp; Kids Class</a>' +
+                '<span class="font-heading text-label-meta font-bold text-primary pt-1">Offline</span>' +
+                '<a href="' + SITE + 'program/first-class.html" class="home-drawer-link py-1 hover:text-primary">First Class &amp; First Private</a>' +
+                '<span class="font-heading text-label-meta font-bold text-primary pt-1">Area</span>' +
+                '<a href="' + SITE + 'program/index-jogja.html" class="home-drawer-link py-1 hover:text-primary">Yogyakarta, Bintaro, Solo, Banjarbaru, Surabaya</a>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-col">' +
+              '<button type="button" data-home-accordion aria-expanded="false" class="w-full px-3 py-2 rounded-lg font-heading text-headline-sm font-semibold text-on-surface hover:bg-surface-container-low flex items-center justify-between">' +
+                '<span>Position</span><span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>' +
+              '</button>' +
+              '<div class="hidden pl-4 pr-2 py-1 flex-col gap-1 text-body-small text-on-surface-variant">' +
+                '<a href="' + SITE + 'intern/client-manager.html" class="home-drawer-link py-1 hover:text-primary">Client Manager &amp; Telemarketing</a>' +
+                '<a href="' + SITE + 'intern/digital-marketing.html" class="home-drawer-link py-1 hover:text-primary">Digital Marketing &amp; Content Writing</a>' +
+                '<a href="' + SITE + 'intern/hr-generalist.html" class="home-drawer-link py-1 hover:text-primary">HR Generalist &amp; Recruiter Specialist</a>' +
+              '</div>' +
+            '</div>' +
+            '<a href="' + SITE + 'intern/resume/" class="home-drawer-link px-3 py-2 rounded-lg font-heading text-headline-sm font-semibold text-on-surface hover:bg-surface-container-low">Resume</a>' +
+            '<div class="flex flex-col">' +
+              '<button type="button" data-home-accordion aria-expanded="false" class="w-full px-3 py-2 rounded-lg font-heading text-headline-sm font-semibold text-on-surface hover:bg-surface-container-low flex items-center justify-between">' +
+                '<span>More</span><span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>' +
+              '</button>' +
+              '<div class="hidden pl-4 pr-2 py-1 flex-col gap-1 text-body-small text-on-surface-variant">' +
+                '<a href="' + SITE + 'about/" class="home-drawer-link py-1 hover:text-primary">Tentang Kami &amp; Mentor</a>' +
+                '<a href="' + SITE + 'event/" class="home-drawer-link py-1 hover:text-primary">Acara &amp; Webinar</a>' +
+                '<a href="' + SITE + 'shop/" class="home-drawer-link py-1 hover:text-primary">Merchandise &amp; Buku</a>' +
+                '<a href="' + SITE + 'service/" class="home-drawer-link py-1 hover:text-primary">Layanan Corporate</a>' +
+                '<a href="' + SITE + 'help/" class="home-drawer-link py-1 hover:text-primary">FAQ &amp; Bantuan</a>' +
+              '</div>' +
+            '</div>' +
+            '<a href="artikel/" class="home-drawer-link px-3 py-2 rounded-lg bg-royal-blue-subtle font-heading text-headline-sm font-bold text-primary">Artikel</a>' +
+          '</nav>' +
+        '</div>' +
+        '<div class="p-4 border-t border-border-subtle">' +
+          '<a href="https://wa.me/6285162992597" target="_blank" rel="noopener noreferrer" class="home-drawer-link w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-whatsapp text-white font-heading text-headline-sm font-bold">' +
+            '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>' +
+            '<span>Konsultasi Gratis</span>' +
+          '</a>' +
+        '</div>' +
+      '</aside>';
+
+    document.body.insertAdjacentHTML("beforeend", overlayHtml);
+
+    // 3. Quick Jump Sheet listeners
+    var toggleTocBtn = document.getElementById("toggle-home-toc");
+    var closeTocBtn = document.getElementById("close-home-toc");
+    var tocSheet = document.getElementById("mobile-home-toc-sheet");
+    var tocBackdrop = document.getElementById("mobile-home-toc-backdrop");
+    function setTocOpen(open) {
+      if (!tocSheet || !tocBackdrop || !toggleTocBtn) return;
+      tocSheet.classList.toggle("hidden", !open);
+      tocSheet.classList.toggle("flex", open);
+      tocBackdrop.classList.toggle("hidden", !open);
+      toggleTocBtn.setAttribute("aria-expanded", String(open));
+    }
+    if (toggleTocBtn) toggleTocBtn.addEventListener("click", function () { setTocOpen(toggleTocBtn.getAttribute("aria-expanded") !== "true"); });
+    if (closeTocBtn) closeTocBtn.addEventListener("click", function () { setTocOpen(false); });
+    if (tocBackdrop) tocBackdrop.addEventListener("click", function () { setTocOpen(false); });
+    document.querySelectorAll(".home-toc-link").forEach(function (link) {
+      link.addEventListener("click", function () { setTocOpen(false); });
+    });
+
+    // 4. Notification Popover listeners
+    var openNotif = document.getElementById("open-home-notif-btn");
+    var closeNotif = document.getElementById("close-home-notif-btn");
+    var notifPopover = document.getElementById("mobile-home-notif");
+    function setNotifOpen(open) {
+      if (!notifPopover || !openNotif) return;
+      notifPopover.classList.toggle("hidden", !open);
+      notifPopover.classList.toggle("flex", open);
+      openNotif.setAttribute("aria-expanded", String(open));
+    }
+    if (openNotif) openNotif.addEventListener("click", function () { setNotifOpen(notifPopover.classList.contains("hidden")); });
+    if (closeNotif) closeNotif.addEventListener("click", function () { setNotifOpen(false); });
+    document.querySelectorAll(".home-notif-link").forEach(function (link) {
+      link.addEventListener("click", function () { setNotifOpen(false); });
+    });
+
+    // 5. Search Modal listeners
+    var openSearch = document.getElementById("open-home-search-btn");
+    var bottomSearch = document.getElementById("home-bottom-search");
+    var closeSearch = document.getElementById("close-home-search-btn");
+    var searchModal = document.getElementById("mobile-home-search-modal");
+    var searchBackdrop = document.getElementById("mobile-home-search-backdrop");
+    var modalSearchInput = document.getElementById("home-header-search-input");
+    function setSearchOpen(open) {
+      if (!searchModal || !searchBackdrop) return;
+      searchModal.classList.toggle("hidden", !open);
+      searchModal.classList.toggle("flex", open);
+      searchBackdrop.classList.toggle("hidden", !open);
+      if (open && modalSearchInput) modalSearchInput.focus();
+    }
+    if (openSearch) openSearch.addEventListener("click", function () { setNotifOpen(false); setSearchOpen(true); });
+    if (bottomSearch) bottomSearch.addEventListener("click", function () { setNotifOpen(false); setSearchOpen(true); });
+    if (closeSearch) closeSearch.addEventListener("click", function () { setSearchOpen(false); });
+    if (searchBackdrop) searchBackdrop.addEventListener("click", function () { setSearchOpen(false); });
+    document.querySelectorAll(".home-search-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () { setSearchOpen(false); });
+    });
+
+    // 6. Drawer + Accordion listeners
+    var openDrawer = document.getElementById("open-home-drawer-btn");
+    var closeDrawer = document.getElementById("close-home-drawer-btn");
+    var drawer = document.getElementById("mobile-home-drawer");
+    var drawerBackdrop = document.getElementById("mobile-home-drawer-backdrop");
+    var drawerSearchTrigger = document.getElementById("home-drawer-search-trigger");
+    function setDrawerOpen(open) {
+      if (!drawer || !drawerBackdrop || !openDrawer) return;
+      drawer.classList.toggle("hidden", !open);
+      drawer.classList.toggle("flex", open);
+      drawerBackdrop.classList.toggle("hidden", !open);
+      openDrawer.setAttribute("aria-expanded", String(open));
+    }
+    if (openDrawer) openDrawer.addEventListener("click", function () { setNotifOpen(false); setDrawerOpen(true); });
+    if (closeDrawer) closeDrawer.addEventListener("click", function () { setDrawerOpen(false); });
+    if (drawerBackdrop) drawerBackdrop.addEventListener("click", function () { setDrawerOpen(false); });
+    if (drawerSearchTrigger) drawerSearchTrigger.addEventListener("click", function () { setDrawerOpen(false); setSearchOpen(true); });
+    document.querySelectorAll(".home-drawer-link").forEach(function (link) {
+      link.addEventListener("click", function () { setDrawerOpen(false); });
+    });
+    document.querySelectorAll("[data-home-accordion]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var panel = btn.nextElementSibling;
+        var expanded = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!expanded));
+        if (panel) {
+          panel.classList.toggle("hidden", expanded);
+          panel.classList.toggle("flex", !expanded);
+        }
+      });
+    });
+  }
+
   bindStaticUi();
   initDynamicContent();
+  initHomepageMobileAppShell();
 })();

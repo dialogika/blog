@@ -1,0 +1,212 @@
+/* =========================================================
+   MOBILE-ONLY APP LAYOUT BERANDA (< 768px)
+   Desktop (>= 768px) tidak tersentuh sama sekali.
+   ========================================================= */
+@media (max-width: 767px) {
+  dialogika-header {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: 68px;
+    background-color: #FAF8FF;
+  }
+
+  #main-content {
+    background-color: #FAF8FF;
+  }
+
+  /* Compact Mobile Header */
+  #mobile-home-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: #FFFFFF;
+    border-bottom: 1px solid rgba(196, 197, 215, 0.5);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Batch Announcement Banner */
+  #mobile-home-banner {
+    background: #DCE1FF;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Sembunyikan banner gambar besar & ganti dengan banner ringkas di atas */
+  #main-content > section:first-child {
+    display: none;
+  }
+
+  /* Kategori Pilihan: ubah slider horizontal menjadi grid 2x2 rapi */
+  #categories {
+    padding-top: 20px;
+    padding-bottom: 16px;
+  }
+
+  #catPrev,
+  #catNext {
+    display: none !important;
+  }
+
+  #category-track {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+  }
+
+  #category-track .single-hero-category-item {
+    min-width: 0 !important;
+    height: 124px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Hero Featured New Article */
+  #featured-card {
+    border-radius: 16px;
+  }
+
+  #featured-link {
+    width: 100%;
+    justify-content: center;
+    background-color: #0037B0;
+    color: #FFFFFF;
+    padding: 12px 16px;
+    border-radius: 12px;
+  }
+
+  /* Trending Articles: horizontal card scroll seperti mobile app */
+  #trending [data-slider-prev],
+  #trending [data-slider-next] {
+    display: none !important;
+  }
+
+  #trending-list {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    gap: 12px !important;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  #trending-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  #trending-list > * {
+    min-width: 260px;
+    max-width: 260px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Notification Popover, Search Modal & Mobile Drawer */
+  #mobile-home-notif {
+    position: fixed;
+    top: 64px;
+    left: 16px;
+    right: 16px;
+    z-index: 1060;
+    background: #FFFFFF;
+    border: 1px solid rgba(196, 197, 215, 0.6);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(19, 27, 46, 0.16);
+    padding: 16px;
+  }
+
+  #mobile-home-search-backdrop,
+  #mobile-home-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    background: rgba(19, 27, 46, 0.6);
+  }
+
+  #mobile-home-search-modal {
+    position: fixed;
+    top: 64px;
+    left: 16px;
+    right: 16px;
+    z-index: 1060;
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(19, 27, 46, 0.18);
+    padding: 20px;
+  }
+
+  #mobile-home-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 320px;
+    max-width: 100%;
+    z-index: 1065;
+    background: #FFFFFF;
+    box-shadow: -8px 0 32px rgba(19, 27, 46, 0.2);
+  }
+
+  /* Fixed Mobile Bottom Navigation */
+  #mobile-home-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    background: #FFFFFF;
+    border-top: 1px solid rgba(196, 197, 215, 0.6);
+    padding: 4px 8px;
+    box-shadow: 0 -4px 16px rgba(19, 27, 46, 0.08);
+  }
+
+  /* Quick Jump Sheet (Daftar Isi Beranda) */
+  #mobile-home-toc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(19, 27, 46, 0.5);
+  }
+
+  #mobile-home-toc-sheet {
+    position: fixed;
+    bottom: 60px;
+    left: 0;
+    right: 0;
+    z-index: 1045;
+    background: #FFFFFF;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    box-shadow: 0 -8px 28px rgba(19, 27, 46, 0.16);
+    padding: 20px;
+    max-height: 65vh;
+    overflow-y: auto;
+  }
+}
+
+/* Pastikan komponen mobile tidak pernah muncul di Desktop (>= 768px) */
+@media (min-width: 768px) {
+  #mobile-home-header,
+  #mobile-home-banner,
+  #mobile-home-notif,
+  #mobile-home-search-backdrop,
+  #mobile-home-search-modal,
+  #mobile-home-drawer-backdrop,
+  #mobile-home-drawer,
+  #mobile-home-bottom-nav,
+  #mobile-home-toc-sheet,
+  #mobile-home-toc-backdrop {
+    display: none !important;
+  }
+}
