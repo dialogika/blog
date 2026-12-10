@@ -978,13 +978,8 @@
     if (searchBtn) {
       searchBtn.addEventListener("click", function () {
         setSheetOpen(false);
-        var openTrigger = document.querySelector(".js-search-open");
-        if (openTrigger) {
-          openTrigger.click();
-        } else if (searchOverlay) {
-          searchOverlay.classList.add("is-open");
-          searchOverlay.setAttribute("aria-hidden", "false");
-          if (searchInput) searchInput.focus();
+        if (searchOverlay) {
+          setSearch(true);
         } else {
           window.location.href = "artikel/";
         }
