@@ -395,4 +395,131 @@
       console.error("[archive] gagal memuat artikel:", err);
       showError();
     });
+
+  function initArchiveMobileBottomNav() {
+    if (document.getElementById("mobile-archive-bottom-nav")) return;
+
+    var sections = [
+      { href: "#archive-toolbar", label: "Cari & Filter Artikel" },
+      { href: "#category-filters", label: "Kategori Topik" },
+      { href: "#articles-grid", label: "Daftar Artikel" },
+      { href: "#main-content", label: "Kembali ke Atas" },
+    ];
+
+    var tocLinksHtml = sections
+      .map(function (sec, idx) {
+        return (
+          '<a href="' +
+          sec.href +
+          '" class="mobile-archive-toc-link">' +
+          '<span class="mobile-archive-toc-num">' +
+          (idx + 1) +
+          ".</span>" +
+          "<span>" +
+          sec.label +
+          "</span>" +
+          "</a>"
+        );
+      })
+      .join("");
+
+    var backdrop = document.createElement("div");
+    backdrop.id = "mobile-archive-toc-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+
+    var sheet = document.createElement("div");
+    sheet.id = "mobile-archive-toc-sheet";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-label", "Navigasi Halaman Arsip");
+    sheet.innerHTML =
+      '<div class="mobile-archive-sheet-head">' +
+      '<div class="mobile-archive-sheet-title">' +
+      '<span class="mobile-archive-sheet-bar"></span>' +
+      "<h3>Daftar Isi Arsip</h3>" +
+      "</div>" +
+      '<button type="button" id="mobile-archive-toc-close" class="mobile-archive-sheet-close" aria-label="Tutup daftar isi">' +
+      '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' +
+      "</button>" +
+      "</div>" +
+      '<nav class="mobile-archive-sheet-nav">' +
+      tocLinksHtml +
+      "</nav>";
+
+    var nav = document.createElement("nav");
+    nav.id = "mobile-archive-bottom-nav";
+    nav.setAttribute("aria-label", "Navigasi Mobile");
+    nav.innerHTML =
+      '<a href="../" class="mobile-nav-item">' +
+      '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>' +
+      "<span>Beranda</span>" +
+      "</a>" +
+      '<a href="#main-content" class="mobile-nav-item active" aria-current="page">' +
+      '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>' +
+      "<span>Artikel</span>" +
+      "</a>" +
+      '<button type="button" id="mobile-archive-toc-toggle" class="mobile-nav-item" aria-expanded="false" aria-controls="mobile-archive-toc-sheet">' +
+      '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>' +
+      "<span>Daftar Isi</span>" +
+      "</button>" +
+      '<button type="button" id="mobile-archive-search-btn" class="mobile-nav-item">' +
+      '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>' +
+      "<span>Search</span>" +
+      "</button>" +
+      '<a href="https://wa.me/6285162992597" target="_blank" rel="noopener noreferrer" class="mobile-nav-item consult">' +
+      '<svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.328.391-.469.516-.156.156-.313.328-.141.625.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.391 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.734-.172 1.438z"/></svg>' +
+      "<span>Konsultasi</span>" +
+      "</a>";
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(sheet);
+    document.body.appendChild(nav);
+
+    var toggleBtn = document.getElementById("mobile-archive-toc-toggle");
+    var closeBtn = document.getElementById("mobile-archive-toc-close");
+    var searchBtn = document.getElementById("mobile-archive-search-btn");
+
+    function setSheetOpen(isOpen) {
+      sheet.classList.toggle("open", isOpen);
+      backdrop.classList.toggle("open", isOpen);
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        toggleBtn.classList.toggle("active", isOpen);
+      }
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function () {
+        setSheetOpen(!sheet.classList.contains("open"));
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        setSheetOpen(false);
+      });
+    }
+    backdrop.addEventListener("click", function () {
+      setSheetOpen(false);
+    });
+    sheet.addEventListener("click", function (e) {
+      var link = e.target.closest("a.mobile-archive-toc-link");
+      if (link) {
+        setSheetOpen(false);
+      }
+    });
+
+    if (searchBtn) {
+      searchBtn.addEventListener("click", function () {
+        setSheetOpen(false);
+        var searchEl = document.getElementById("archive-search");
+        if (searchEl) {
+          searchEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(function () {
+            searchEl.focus();
+          }, 250);
+        }
+      });
+    }
+  }
+
+  initArchiveMobileBottomNav();
 })();

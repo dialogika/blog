@@ -1,0 +1,97 @@
+/* Mobile-only fixed bottom navigation & Quick-Jump sheet for Homepage (< 768px) */
+@media (min-width: 768px) {
+  #mobile-home-bottom-nav,
+  #mobile-home-toc-sheet,
+  #mobile-home-toc-backdrop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 68px;
+  }
+
+  #mobile-home-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    height: 60px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  #mobile-home-bottom-nav .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 100%;
+    padding: 4px 2px;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.1;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #mobile-home-bottom-nav .mobile-nav-item.active {
+    color: #0037b0;
+    font-weight: 700;
+  }
+
+  #mobile-home-bottom-nav .mobile-nav-item.consult {
+    color: #059669;
+  }
+
+  #mobile-home-toc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 58;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  #mobile-home-toc-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #mobile-home-toc-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 60px;
+    z-index: 59;
+    max-height: 65vh;
+    background: #ffffff;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.14);
+    transform: translateY(110%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #mobile-home-toc-sheet.open {
+    transform: translateY(0);
+  }
+}
