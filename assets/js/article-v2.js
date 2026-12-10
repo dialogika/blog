@@ -449,6 +449,28 @@
       tocLinksHtml +
       "</nav>";
 
+    var searchSheet = document.createElement("div");
+    searchSheet.id = "mobile-search-sheet";
+    searchSheet.className = "md:hidden";
+    searchSheet.setAttribute("role", "dialog");
+    searchSheet.setAttribute("aria-label", "Cari Artikel");
+    searchSheet.innerHTML =
+      '<div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">' +
+      '<div class="flex items-center gap-2">' +
+      '<span class="w-1.5 h-4 rounded-full bg-[#0037b0]"></span>' +
+      '<h3 class="text-sm font-bold text-slate-900">Cari Artikel</h3>' +
+      "</div>" +
+      '<button type="button" id="mobile-search-close" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Tutup pencarian">' +
+      '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' +
+      "</button>" +
+      "</div>" +
+      '<form id="mobile-search-form" action="' +
+      escapeHtml(searchUrl) +
+      '" method="get" class="p-4 flex items-center gap-2">' +
+      '<input id="mobile-search-input" name="q" type="search" autocomplete="off" placeholder="Cari judul, topik, atau kata kunci..." class="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0037b0] focus:bg-white" />' +
+      '<button type="submit" class="px-4 py-2.5 rounded-xl bg-[#0037b0] text-white text-sm font-semibold hover:bg-blue-800 transition-colors shrink-0">Cari</button>' +
+      "</form>";
+
     var nav = document.createElement("nav");
     nav.id = "mobile-bottom-nav";
     nav.className = "md:hidden";
@@ -466,12 +488,10 @@
       '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>' +
       "<span>Daftar Isi</span>" +
       "</button>" +
-      '<a href="' +
-      escapeHtml(searchUrl) +
-      '" class="mobile-nav-item">' +
+      '<button type="button" id="mobile-search-toggle" class="mobile-nav-item" aria-expanded="false" aria-controls="mobile-search-sheet">' +
       '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>' +
       "<span>Search</span>" +
-      "</a>" +
+      "</button>" +
       '<a href="https://wa.me/6285162992597" target="_blank" rel="noopener noreferrer" class="mobile-nav-item consult">' +
       '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.328.391-.469.516-.156.156-.313.328-.141.625.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.391 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.734-.172 1.438z"/></svg>' +
       "<span>Konsultasi</span>" +
@@ -479,17 +499,55 @@
 
     document.body.appendChild(backdrop);
     document.body.appendChild(sheet);
+    document.body.appendChild(searchSheet);
     document.body.appendChild(nav);
 
     var toggleBtn = document.getElementById("mobile-toc-toggle");
     var closeBtn = document.getElementById("mobile-toc-close");
+    var searchToggleBtn = document.getElementById("mobile-search-toggle");
+    var searchCloseBtn = document.getElementById("mobile-search-close");
+    var searchInputEl = document.getElementById("mobile-search-input");
+
+    function closeAllSheets() {
+      sheet.classList.remove("open");
+      searchSheet.classList.remove("open");
+      backdrop.classList.remove("open");
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.classList.remove("active");
+      }
+      if (searchToggleBtn) {
+        searchToggleBtn.setAttribute("aria-expanded", "false");
+        searchToggleBtn.classList.remove("active");
+      }
+    }
 
     function setSheetOpen(isOpen) {
-      sheet.classList.toggle("open", isOpen);
-      backdrop.classList.toggle("open", isOpen);
-      if (toggleBtn) {
-        toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-        toggleBtn.classList.toggle("active", isOpen);
+      closeAllSheets();
+      if (isOpen) {
+        sheet.classList.add("open");
+        backdrop.classList.add("open");
+        if (toggleBtn) {
+          toggleBtn.setAttribute("aria-expanded", "true");
+          toggleBtn.classList.add("active");
+        }
+      }
+    }
+
+    function setSearchSheetOpen(isOpen) {
+      closeAllSheets();
+      if (isOpen) {
+        searchSheet.classList.add("open");
+        backdrop.classList.add("open");
+        if (searchToggleBtn) {
+          searchToggleBtn.setAttribute("aria-expanded", "true");
+          searchToggleBtn.classList.add("active");
+        }
+        if (searchInputEl) {
+          setTimeout(function () {
+            searchInputEl.focus();
+          }, 150);
+        }
       }
     }
 
@@ -499,18 +557,22 @@
       });
     }
     if (closeBtn) {
-      closeBtn.addEventListener("click", function () {
-        setSheetOpen(false);
+      closeBtn.addEventListener("click", closeAllSheets);
+    }
+    if (searchToggleBtn) {
+      searchToggleBtn.addEventListener("click", function () {
+        setSearchSheetOpen(!searchSheet.classList.contains("open"));
       });
     }
-    backdrop.addEventListener("click", function () {
-      setSheetOpen(false);
-    });
+    if (searchCloseBtn) {
+      searchCloseBtn.addEventListener("click", closeAllSheets);
+    }
+    backdrop.addEventListener("click", closeAllSheets);
 
     sheet.addEventListener("click", function (e) {
       var link = e.target.closest("a.mobile-toc-link");
       if (link) {
-        setSheetOpen(false);
+        closeAllSheets();
       }
     });
   }

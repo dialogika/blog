@@ -286,6 +286,7 @@
 @media (min-width: 768px) {
   #mobile-bottom-nav,
   #mobile-toc-sheet,
+  #mobile-search-sheet,
   #mobile-toc-backdrop {
     display: none !important;
   }
@@ -386,6 +387,26 @@
   }
 
   #mobile-toc-sheet.open {
+    transform: translateY(0);
+  }
+
+  #mobile-search-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 60px;
+    z-index: 59;
+    background: #ffffff;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.14);
+    transform: translateY(110%);
+    transition: transform 0.25s ease;
+    overflow: hidden;
+  }
+
+  #mobile-search-sheet.open {
     transform: translateY(0);
   }
 }
