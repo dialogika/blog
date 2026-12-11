@@ -362,16 +362,20 @@
     });
   }
 
+  /* "Diperbarui <tgl>" untuk artikel remake/upgrade, selain itu tanggal terbit. */
+  function articleDateLabel(article) {
+    if (article.updated) return "Diperbarui " + formatDate(article.updated);
+    if (article.createdAt && article.updatedAt && article.updatedAt > article.createdAt + 60000)
+      return "Diperbarui " + formatDate(new Date(article.updatedAt).toISOString());
+    return formatDate(article.date);
+  }
+
   function renderSidebar(list) {
     var root = document.getElementById("latest-sidebar-list");
     if (!root) return;
     root.innerHTML = list
       .map(function (article, index) {
-        var dateText = article.updated
-          ? "Diperbarui " + formatDate(article.updated)
-          : (article.createdAt && article.updatedAt && article.updatedAt > article.createdAt + 60000
-              ? "Diperbarui " + formatDate(new Date(article.updatedAt).toISOString())
-              : formatDate(article.date));
+        var dateText = articleDateLabel(article);
         return (
           '<a class="latest-item searchable-card flex items-center gap-3 py-2.5 border-b border-border-subtle/50 last:border-0 group" data-search="' +
           escapeHtml(getSearch(article)) +
@@ -602,7 +606,7 @@
       img.alt = article.title || "";
     }
     if (category) category.textContent = getCategory(article);
-    if (date) date.textContent = formatDate(article.date);
+    if (date) date.textContent = articleDateLabel(article);
     if (title) {
       title.innerHTML =
         '<a href="' + escapeHtml(article.url) + '">' + escapeHtml(article.title) + "</a>";
@@ -763,7 +767,9 @@
       return d && d.active !== false;
     });
 
-    var featured = pick(1, [newest])[0];
+    // New Article = artikel yang paling baru terbit ATAU paling baru di-remake (field `updated`).
+    var byLatestUpdate = sortLatestUpdated(articles);
+    var featured = pick(1, [byLatestUpdate])[0];
     var popular = pick(3, [byClaps, newest]);
     var mostPopular = pick(1, [byMonth, byViews, byClaps, newest])[0];
     var weekly = pick(3, [byWeek, byMonth, byViews, byClaps, newest]);
@@ -789,7 +795,8 @@
       weekly: weekly,
       recommend: recommend,
       rarely: rarely,
-      latest: sortLatestUpdated(articles).slice(0, 3),
+      // Sidebar: terbaru/terakhir diperbarui, tanpa mengulang kartu New Article.
+      latest: byLatestUpdate.filter(function (a) { return a !== featured; }).slice(0, 3),
     };
   }
 
