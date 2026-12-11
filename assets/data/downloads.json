@@ -174,5 +174,13 @@
     "file": "assets/files/mengatasi-demam-panggung-panduan-lengkap-agar-percaya-diri-di-depan-umum/cheatsheet-demam-panggung.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-melatih-eye-contact": {
+    "id": "cara-melatih-eye-contact-cheatsheet-eye-contact",
+    "title": "Cheatsheet Melatih Eye Contact Saat Ngobrol",
+    "description": "Rumus tatap-lepas-kembali, 5 tahap latihan, dan cara menatap di situasi khusus dalam satu halaman.",
+    "file": "assets/files/cara-melatih-eye-contact/cheatsheet-eye-contact.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
