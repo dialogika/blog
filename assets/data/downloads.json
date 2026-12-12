@@ -182,5 +182,13 @@
     "file": "assets/files/cara-melatih-eye-contact/cheatsheet-eye-contact.pdf",
     "type": "PDF",
     "active": true
+  },
+  "mengatasi-tidak-bisa-bicara-di-depan-umum-tips-meningkatkan-kepercayaan-diri": {
+    "id": "mengatasi-tidak-bisa-bicara-di-depan-umum-tips-meningkatkan-kepercayaan-diri-workbook-percaya-diri-berbicara",
+    "title": "Workbook Tangga Percaya Diri Berbicara",
+    "description": "Tangga latihan 6 langkah, lembar catatan bukti, kalimat untuk diri sendiri, dan evaluasi setelah tampil buruk dalam satu workbook.",
+    "file": "assets/files/mengatasi-tidak-bisa-bicara-di-depan-umum-tips-meningkatkan-kepercayaan-diri/workbook-percaya-diri-berbicara.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
