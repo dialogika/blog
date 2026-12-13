@@ -190,5 +190,13 @@
     "file": "assets/files/mengatasi-tidak-bisa-bicara-di-depan-umum-tips-meningkatkan-kepercayaan-diri/workbook-percaya-diri-berbicara.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-memimpin-rapat-organisasi-bagi-kamu-yang-belum-punya-pengalaman-organisasi": {
+    "id": "cara-memimpin-rapat-organisasi-bagi-kamu-yang-belum-punya-pengalaman-organisasi-cheatsheet-memimpin-rapat",
+    "title": "Cheatsheet Naskah Memimpin Rapat",
+    "description": "Kalimat siap pakai untuk membuka rapat, mengarahkan diskusi, menghadapi situasi sulit, dan menutup rapat dalam satu pegangan.",
+    "file": "assets/files/cara-memimpin-rapat-organisasi-bagi-kamu-yang-belum-punya-pengalaman-organisasi/cheatsheet-memimpin-rapat.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
