@@ -214,5 +214,13 @@
     "file": "assets/files/cara-berkomunikasi-dengan-anak-remaja/cheatsheet-komunikasi-anak-remaja.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengatur-nafas-saat-berbicara": {
+    "id": "cara-mengatur-nafas-saat-berbicara-cheatsheet-mengatur-nafas-berbicara",
+    "title": "Cheatsheet Mengatur Nafas Saat Berbicara",
+    "description": "Tes 1 menit, latihan napas perut 5 menit, cara menandai titik napas, dan langkah 60 detik sebelum bicara dalam satu halaman.",
+    "file": "assets/files/cara-mengatur-nafas-saat-berbicara/cheatsheet-mengatur-nafas-berbicara.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
