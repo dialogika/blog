@@ -222,5 +222,13 @@
     "file": "assets/files/cara-mengatur-nafas-saat-berbicara/cheatsheet-mengatur-nafas-berbicara.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-bicara-saat-zoom-meeting": {
+    "id": "cara-bicara-saat-zoom-meeting-cheatsheet-bicara-zoom-meeting",
+    "title": "Cheatsheet Cara Bicara Saat Zoom Meeting",
+    "description": "Persiapan 5 menit, cara masuk bicara, rumus 30 detik, dan kalimat siap pakai saat tabrakan suara, dipotong, atau audio putus dalam satu halaman.",
+    "file": "assets/files/cara-bicara-saat-zoom-meeting/cheatsheet-bicara-zoom-meeting.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
