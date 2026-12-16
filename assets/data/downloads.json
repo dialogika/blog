@@ -230,5 +230,13 @@
     "file": "assets/files/cara-bicara-saat-zoom-meeting/cheatsheet-bicara-zoom-meeting.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-melatih-poker-face": {
+    "id": "cara-melatih-poker-face-cheatsheet-poker-face",
+    "title": "Cheatsheet Latihan Poker Face Saat Gugup",
+    "description": "Pegangan 1 lembar berisi 6 langkah wajah netral hangat, kalimat pengulur waktu, dan latihan 7 hari.",
+    "file": "assets/files/cara-melatih-poker-face/cheatsheet-poker-face.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
