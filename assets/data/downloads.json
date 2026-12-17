@@ -238,5 +238,13 @@
     "file": "assets/files/cara-melatih-poker-face/cheatsheet-poker-face.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-melatih-smiling-voice": {
+    "id": "cara-melatih-smiling-voice-cheatsheet-smiling-voice",
+    "title": "Cheatsheet Latihan Smiling Voice",
+    "description": "Pegangan 1 lembar berisi rumus smiling voice, 6 langkah latihan, takaran senyum per situasi, dan kapan sebaiknya disimpan dulu.",
+    "file": "assets/files/cara-melatih-smiling-voice/cheatsheet-smiling-voice.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
