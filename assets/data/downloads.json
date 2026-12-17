@@ -246,5 +246,13 @@
     "file": "assets/files/cara-melatih-smiling-voice/cheatsheet-smiling-voice.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengatasi-kehabisan-topik-pembicaraan": {
+    "id": "cara-mengatasi-kehabisan-topik-pembicaraan-cheatsheet-kehabisan-topik",
+    "title": "Cheatsheet Anti Kehabisan Topik",
+    "description": "Pegangan 2 halaman berisi teknik benang, pola tanya-dengar-cerita balik, kalimat saat lawan bicara menjawab singkat, dan contoh kalimat per situasi.",
+    "file": "assets/files/cara-mengatasi-kehabisan-topik-pembicaraan/cheatsheet-kehabisan-topik.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
