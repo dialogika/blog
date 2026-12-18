@@ -254,5 +254,13 @@
     "file": "assets/files/cara-mengatasi-kehabisan-topik-pembicaraan/cheatsheet-kehabisan-topik.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-orasi-yang-benar-yuk-kuasai-trik-nya-teori-retorika-aristoteles": {
+    "id": "cara-orasi-yang-benar-yuk-kuasai-trik-nya-teori-retorika-aristoteles-cheatsheet-orasi",
+    "title": "Cheatsheet Orasi 5 Bagian",
+    "description": "Kerangka teks orasi, contoh kalimat, cara membawakan, dan cek suara dalam satu pegangan sebelum naik mimbar.",
+    "file": "assets/files/cara-orasi-yang-benar-yuk-kuasai-trik-nya-teori-retorika-aristoteles/cheatsheet-orasi.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
