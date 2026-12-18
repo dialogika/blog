@@ -262,5 +262,13 @@
     "file": "assets/files/cara-orasi-yang-benar-yuk-kuasai-trik-nya-teori-retorika-aristoteles/cheatsheet-orasi.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-negosiasi-gaji-dengan-hrd": {
+    "id": "cara-negosiasi-gaji-dengan-hrd-cheatsheet-negosiasi-gaji",
+    "title": "Cheatsheet Kalimat Negosiasi Gaji dengan HRD",
+    "description": "Pegangan dua halaman berisi tiga angka yang perlu disiapkan, kalimat dari interview sampai offering letter, dan cara mengucapkannya.",
+    "file": "assets/files/cara-negosiasi-gaji-dengan-hrd/cheatsheet-negosiasi-gaji.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
