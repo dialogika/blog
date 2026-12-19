@@ -278,5 +278,13 @@
     "file": "assets/files/cara-mengendalikan-impulsif-saat-berbicara/cheatsheet-jeda-3-detik.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengatasi-kecanduan-game": {
+    "id": "cara-mengatasi-kecanduan-game-workbook-kecanduan-game",
+    "title": "Workbook Mengurangi Main Game dan Mulai Ngobrol Lagi",
+    "description": "Lembar latihan tiga halaman untuk mencatat pola main, menemukan kebutuhan di balik game, menyusun rencana kalau-maka, dan kembali ngobrol tatap muka.",
+    "file": "assets/files/cara-mengatasi-kecanduan-game/workbook-kecanduan-game.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
