@@ -270,5 +270,13 @@
     "file": "assets/files/cara-negosiasi-gaji-dengan-hrd/cheatsheet-negosiasi-gaji.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengendalikan-impulsif-saat-berbicara": {
+    "id": "cara-mengendalikan-impulsif-saat-berbicara-cheatsheet-jeda-3-detik",
+    "title": "Cheatsheet Jeda 3 Detik dan Kalimat Penahan",
+    "description": "Pegangan dua halaman berisi 5 langkah saat emosi naik, kalimat penahan per situasi, rencana kalau-maka, dan latihan 7 hari.",
+    "file": "assets/files/cara-mengendalikan-impulsif-saat-berbicara/cheatsheet-jeda-3-detik.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
