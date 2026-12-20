@@ -294,5 +294,13 @@
     "file": "assets/files/menggunakan-visual-aids-dalam-public-speaking-use-it-now/cheatsheet-alat-bantu-visual.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-menegur-bawahan-dengan-baik": {
+    "id": "cara-menegur-bawahan-dengan-baik-cheatsheet-menegur-bawahan",
+    "title": "Cheatsheet Rumus 4K Menegur Bawahan",
+    "description": "Pegangan dua halaman berisi urutan 4K, contoh kalimat pengganti label, cara menegur bawahan senior, dan langkah saat kesalahan terulang.",
+    "file": "assets/files/cara-menegur-bawahan-dengan-baik/cheatsheet-menegur-bawahan.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
