@@ -286,5 +286,13 @@
     "file": "assets/files/cara-mengatasi-kecanduan-game/workbook-kecanduan-game.pdf",
     "type": "PDF",
     "active": true
+  },
+  "menggunakan-visual-aids-dalam-public-speaking-use-it-now": {
+    "id": "menggunakan-visual-aids-dalam-public-speaking-use-it-now-cheatsheet-alat-bantu-visual",
+    "title": "Cheatsheet Membawakan Alat Bantu Visual",
+    "description": "Rumus 6 langkah membawakan visual, checklist isi slide, dan cara tetap ingat materi tanpa membaca slide dalam satu pegangan.",
+    "file": "assets/files/menggunakan-visual-aids-dalam-public-speaking-use-it-now/cheatsheet-alat-bantu-visual.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
