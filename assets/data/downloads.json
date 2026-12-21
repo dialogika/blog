@@ -302,5 +302,13 @@
     "file": "assets/files/cara-menegur-bawahan-dengan-baik/cheatsheet-menegur-bawahan.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-mengatasi-takut-gagal": {
+    "id": "cara-mengatasi-takut-gagal-cheatsheet-takut-gagal",
+    "title": "Cheatsheet Mengatasi Takut Gagal Saat Harus Bicara",
+    "description": "Pegangan dua halaman berisi 5 takut di balik takut gagal, kalimat penawarnya, kalimat jika-maka, dan tangga keberanian bicara.",
+    "file": "assets/files/cara-mengatasi-takut-gagal/cheatsheet-takut-gagal.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
