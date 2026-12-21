@@ -310,5 +310,13 @@
     "file": "assets/files/cara-mengatasi-takut-gagal/cheatsheet-takut-gagal.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-bahagia-dengan-diri-sendiri": {
+    "id": "cara-bahagia-dengan-diri-sendiri-workbook-bahagia-dengan-diri-sendiri",
+    "title": "Workbook Bahagia dengan Diri Sendiri",
+    "description": "Workbook tiga halaman untuk mencatat dan menulis ulang kalimat ke diri sendiri, plus latihan 10 menit sehari selama dua minggu.",
+    "file": "assets/files/cara-bahagia-dengan-diri-sendiri/workbook-bahagia-dengan-diri-sendiri.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
