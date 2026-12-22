@@ -318,5 +318,13 @@
     "file": "assets/files/cara-bahagia-dengan-diri-sendiri/workbook-bahagia-dengan-diri-sendiri.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-membuat-slide-presentasi-menarik": {
+    "id": "cara-membuat-slide-presentasi-menarik-cheatsheet-slide-presentasi",
+    "title": "Cheatsheet 7 Langkah Membuat Slide Presentasi",
+    "description": "Tujuh langkah, tabel hitung jumlah slide, contoh judul kalimat, dan checklist uji tampil dalam satu pegangan.",
+    "file": "assets/files/cara-membuat-slide-presentasi-menarik/cheatsheet-slide-presentasi.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
