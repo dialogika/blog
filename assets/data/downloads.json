@@ -326,5 +326,13 @@
     "file": "assets/files/cara-membuat-slide-presentasi-menarik/cheatsheet-slide-presentasi.pdf",
     "type": "PDF",
     "active": true
+  },
+  "apa-penyebab-gagap-apakah-gagap-dapat-disembuhkan": {
+    "id": "apa-penyebab-gagap-apakah-gagap-dapat-disembuhkan-cheatsheet-gagap",
+    "title": "Cheatsheet SIAP untuk Bicara Saat Gagap",
+    "description": "Satu lembar pegangan dan contoh kalimat untuk presentasi, interview, dan telepon.",
+    "file": "assets/files/apa-penyebab-gagap-apakah-gagap-dapat-disembuhkan/cheatsheet-gagap.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
