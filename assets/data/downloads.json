@@ -334,5 +334,13 @@
     "file": "assets/files/apa-penyebab-gagap-apakah-gagap-dapat-disembuhkan/cheatsheet-gagap.pdf",
     "type": "PDF",
     "active": true
+  },
+  "life-coaching-adalah": {
+    "id": "life-coaching-adalah-cheatsheet-life-coaching",
+    "title": "Cheatsheet Persiapan Sesi Life Coaching",
+    "description": "Rumus satu kalimat, urutan GROW, kalimat saat bingung, dan checklist memilih coach.",
+    "file": "assets/files/life-coaching-adalah/cheatsheet-life-coaching.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
