@@ -342,5 +342,13 @@
     "file": "assets/files/life-coaching-adalah/cheatsheet-life-coaching.pdf",
     "type": "PDF",
     "active": true
+  },
+  "belajar-memahami-pola-presentasi-yang-baik": {
+    "id": "belajar-memahami-pola-presentasi-yang-baik-cheatsheet-presentasi",
+    "title": "Cheatsheet Presentasi dari Pesan sampai Tanya Jawab",
+    "description": "Kalimat siap pakai dan 3 putaran latihan dalam 1 halaman.",
+    "file": "assets/files/belajar-memahami-pola-presentasi-yang-baik/cheatsheet-presentasi.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
