@@ -350,5 +350,13 @@
     "file": "assets/files/belajar-memahami-pola-presentasi-yang-baik/cheatsheet-presentasi.pdf",
     "type": "PDF",
     "active": true
+  },
+  "mengatasi-rasa-minder-menggali-kepercayaan-diri-dan-kebahagiaan-pribadi": {
+    "id": "mengatasi-rasa-minder-menggali-kepercayaan-diri-dan-kebahagiaan-pribadi-cheatsheet-mengatasi-minder",
+    "title": "Lembar Latihan 5 Anak Tangga Mengatasi Minder",
+    "description": "Catat latihan bicaramu, siapkan contoh kalimat, dan lihat kemajuanmu sendiri.",
+    "file": "assets/files/mengatasi-rasa-minder-menggali-kepercayaan-diri-dan-kebahagiaan-pribadi/cheatsheet-mengatasi-minder.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
