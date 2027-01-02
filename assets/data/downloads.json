@@ -358,5 +358,13 @@
     "file": "assets/files/mengatasi-rasa-minder-menggali-kepercayaan-diri-dan-kebahagiaan-pribadi/cheatsheet-mengatasi-minder.pdf",
     "type": "PDF",
     "active": true
+  },
+  "cara-menyikapi-pasangan-yang-silent-treatment": {
+    "id": "cara-menyikapi-pasangan-yang-silent-treatment-cheatsheet-silent-treatment",
+    "title": "Cheatsheet Menghadapi Silent Treatment",
+    "description": "Satu halaman berisi langkah, kalimat siap pakai, dan aturan jeda untuk dipegang saat suasana lagi dingin.",
+    "file": "assets/files/cara-menyikapi-pasangan-yang-silent-treatment/cheatsheet-silent-treatment.pdf",
+    "type": "PDF",
+    "active": true
   }
 }
